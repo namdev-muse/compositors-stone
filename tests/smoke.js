@@ -1,7 +1,8 @@
-// The Compositor's Stone v0.3.0 — sim smoke tests: set/remove/
+// The Compositor's Stone v0.4.0 — sim smoke tests: set/remove/
 // reset/proof rules, named free denials, fault arithmetic, ranks,
-// and the sealed depth systems bound in physics.js (worn sorts,
-// ink drying, pied type) exercised on unsealed copies.
+// and the depth systems unsealed at M4 (worn sorts VII, ink
+// drying VIII, pied type IX, all three X-XII) exercised on the
+// shipped job data, plus bound-system copies for I-VI.
 import {
   VERSION, LEVELS, FACE_NAMES, CLASH_PAIRS, facesClash,
   createState, applyAction, lineOf, legalSorts, rankFor,
@@ -17,8 +18,8 @@ const L1 = LEVELS[0], L2 = LEVELS[1], L3 = LEVELS[2];
 const set = (level, st, i) => applyAction(level, st, { type: 'set', sort: i });
 const proof = (level, st) => applyAction(level, st, { type: 'proof' });
 
-check('version 0.3.0', VERSION === '0.3.0', VERSION);
-check('twelve M3 jobs', LEVELS.length === 12);
+check('version 0.4.0', VERSION === '0.4.0', VERSION);
+check('twelve jobs', LEVELS.length === 12);
 check('job names', L1.name === 'The Playbill' &&
   L2.name === 'The Broadside' && L3.name === 'The Colophon' &&
   LEVELS[3].name === 'The Handbill' &&
@@ -45,10 +46,19 @@ for (const level of LEVELS) {
       FACE_NAMES[s.left] && FACE_NAMES[s.right]));
   check(`job ${level.n} glyphs unique`,
     new Set(level.tray.map((s) => s.glyph)).size === level.tray.length);
-  check(`job ${level.n} depth data present, sealed`,
+  const wantRules = level.n < 7
+    ? { worn: false, drying: false, pied: false }
+    : level.n === 7 ? { worn: true, drying: false, pied: false }
+    : level.n === 8 ? { worn: false, drying: true, pied: false }
+    : level.n === 9 ? { worn: false, drying: false, pied: true }
+    : { worn: true, drying: true, pied: true };
+  check(`job ${level.n} depth data present, rules as unsealed`,
     level.worn.wearPerProof > 0 && level.drying.driftEvery > 0 &&
     level.pied.atTurn > 0 &&
-    !level.rules.worn && !level.rules.drying && !level.rules.pied);
+    level.rules.worn === wantRules.worn &&
+    level.rules.drying === wantRules.drying &&
+    level.rules.pied === wantRules.pied,
+    JSON.stringify(level.rules));
   check(`job ${level.n} hint teaches at first contact`,
     typeof level.hint === 'string' && level.hint.length > 40);
 }
@@ -213,6 +223,10 @@ check('rank B holds at tolerance', rankFor(L1, 4) === 'B' && rankFor(L2, 3) === 
   }
   check('pied: drops on scheduled turn, named', ev.event === 'pied' &&
     /pied type/.test(ev.readout), ev.readout);
+  check('pied: readout names swapped + damaged glyphs and ink loss',
+    /CONCERT and SEATS swap places/.test(ev.readout) &&
+    /PLAYBILL is damaged \(ink 6 to 4, -2\)/.test(ev.readout),
+    ev.readout);
   const [a, b] = L1.pied.swap;
   check('pied: tray places swapped',
     st.trayOrder.indexOf(a) === b && st.trayOrder.indexOf(b) === a);
@@ -269,10 +283,10 @@ check('rank B holds at tolerance', rankFor(L1, 4) === 'B' && rankFor(L2, 3) === 
 }
 
 
-// M3 jobs VII-XII: still sealed in the shipped data, but each
-// par line must hold under the rules that unseal at M4 (VII
-// worn, VIII drying, IX pied, X-XII all three). Solver lines
-// from tests/bot.js, replayed through unsealed copies.
+// M4 jobs VII-XII: unsealed in the shipped data (VII worn,
+// VIII drying, IX pied, X-XII all three). Each par line from
+// tests/bot.js is replayed through the shipped rules and must
+// hold at the exact fault certified at M3.
 {
   const LINES = {
     7: [6, 12, 10, 8, 3, 4, 1],        // TUNE CAROL LYRIC HARPER LAMENT REFRAIN VERSE
@@ -281,14 +295,6 @@ check('rank B holds at tolerance', rankFor(L1, 4) === 'B' && rankFor(L2, 3) === 
     10: [12, 8, 9, 7, 5, 2, 4, 0],     // NIGHT LANTERN CARRIER MIDNIGHT COPY PRESS WIRE EXTRA
     11: [8, 11, 5, 4, 3, 10, 2, 0],    // BELL EPITAPH HEARSE CHAPEL PSALM SERMON VIGIL REQUIEM
     12: [7, 10, 11, 5, 4, 3, 8, 6, 1], // FRISKET GAUGE RULE COMPOSE MEASURE PROOF INK QUOIN LETTER
-  };
-  const RULES = {
-    7: { worn: true, drying: false, pied: false },
-    8: { worn: false, drying: true, pied: false },
-    9: { worn: false, drying: false, pied: true },
-    10: { worn: true, drying: true, pied: true },
-    11: { worn: true, drying: true, pied: true },
-    12: { worn: true, drying: true, pied: true },
   };
   // Fault of the par line as set under live rules, and after
   // re-inking the stone (VIII/X/XI/XII; VII/IX have no drying).
@@ -302,15 +308,15 @@ check('rank B holds at tolerance', rankFor(L1, 4) === 'B' && rankFor(L2, 3) === 
     LEVELS.slice(6, 9).every((l) => l.tolerance === 3) &&
     LEVELS.slice(9).every((l) => l.tolerance === 2));
   for (const lv of LEVELS.slice(6)) {
-    const live = { ...lv, rules: RULES[lv.n] };
+    const live = lv; // shipped rules, unsealed at M4
     const st = createState(live);
     for (const i of LINES[lv.n]) set(live, st, i);
     const pic = lineOf(live, st);
-    check(`job ${lv.n} par line holds under unsealed rules (fault ${FAULT[lv.n][0]})`,
+    check(`job ${lv.n} par line holds under shipped rules (fault ${FAULT[lv.n][0]})`,
       pic.full && pic.fault === FAULT[lv.n][0] &&
       pic.fault <= lv.tolerance, JSON.stringify(pic));
     const r = proof(live, st);
-    check(`job ${lv.n} unsealed proof holds at par`,
+    check(`job ${lv.n} shipped-rules proof holds at par`,
       r.event === 'proved' && st.line.length === lv.par, r.readout);
     if (FAULT[lv.n][1] !== null) {
       const st2 = createState(live);
@@ -326,13 +332,101 @@ check('rank B holds at tolerance', rankFor(L1, 4) === 'B' && rankFor(L2, 3) === 
   }
   // Pied drops land during the par lines of IX-XII and swap the
   // recorded places; drying drift is what the fault above pays.
-  const ix = { ...LEVELS[8], rules: RULES[9] };
+  const ix = LEVELS[8];
   const stIx = createState(ix);
-  for (const i of LINES[9]) set(ix, stIx, i);
-  check('job IX pied dropped, AUCTION/COTTAGE swapped, ESTATE damaged',
+  let piedEv = null;
+  for (const i of LINES[9]) {
+    const r = set(ix, stIx, i);
+    if (r.event === 'pied') piedEv = r;
+  }
+  check('job IX pied dropped, AUCTION/COTTAGE swapped, OFFER damaged',
     stIx.piedDone && stIx.trayOrder.indexOf(7) === 11 &&
     stIx.trayOrder.indexOf(11) === 7 &&
-    sortInk(ix, stIx, 0) === LEVELS[8].tray[0].ink - 2);
+    sortInk(ix, stIx, 5) === LEVELS[8].tray[5].ink - 2 &&
+    sortInk(ix, stIx, 5) === 1 &&
+    sortInk(ix, stIx, 0) === LEVELS[8].tray[0].ink);
+  check('job IX pied readout names AUCTION/COTTAGE/OFFER ink 3 to 1',
+    piedEv && /AUCTION and COTTAGE swap places/.test(piedEv.readout) &&
+    /OFFER is damaged \(ink 3 to 1, -2\)/.test(piedEv.readout),
+    piedEv && piedEv.readout);
+
+  // VII wear tax: the par line holds fault 0, then the SAME
+  // line re-set and re-proofed faults at exactly 7 (seven
+  // sorts, -1 ink each, ink 11 against 18). Reset does not
+  // un-wear the case.
+  const vii = LEVELS[6];
+  const st7 = createState(vii);
+  for (const i of LINES[7]) set(vii, st7, i);
+  const first = proof(vii, st7);
+  check('job VII par line first proof holds fault 0',
+    first.event === 'proved' && first.proof.fault === 0, first.readout);
+  applyAction(vii, st7, { type: 'reset' });
+  check('job VII reset preserves wear',
+    LINES[7].every((i) => st7.wear[i] === 1));
+  for (const i of LINES[7]) set(vii, st7, i);
+  const wornPic = lineOf(vii, st7);
+  check('job VII worn par line ink 11, fault 7',
+    wornPic.ink === 11 && wornPic.fault === 7, JSON.stringify(wornPic));
+  const second = proof(vii, st7);
+  check('job VII second proof of same line faults at 7 (wear tax)',
+    second.event === 'faulted' && second.proof.fault === 7,
+    second.readout);
+  check('job VII faulted readout teaches worn mend',
+    /now worn \(-1 ink each\); mending may want fresh sorts/.test(second.readout),
+    second.readout);
+  // Mend after the faulted re-proof (par sorts now wear 2):
+  // no single-sort swap in place holds, but a fresh-heavy
+  // line does — VERSE CHORUS TUNE BALLAD HARPER CAROL SONG,
+  // fault 1 through the worn case. Solver-free replay.
+  let swapHolds = 0;
+  LINES[7].forEach((orig, pos) => {
+    vii.tray.forEach((cand, ci) => {
+      if (LINES[7].includes(ci) || cand.width !== vii.tray[orig].width) return;
+      const trial = createState(vii);
+      trial.wear = [...st7.wear];
+      trial.line = LINES[7].map((v, k) => (k === pos ? ci : v));
+      trial.line.forEach((i) => { trial.used[i] = true; });
+      if (lineOf(vii, trial).fault <= vii.tolerance) swapHolds++;
+    });
+  });
+  check('job VII no single-sort in-place swap mends the twice-worn line',
+    swapHolds === 0, String(swapHolds));
+  applyAction(vii, st7, { type: 'reset' });
+  for (const i of [1, 2, 6, 7, 8, 12, 9]) set(vii, st7, i);
+  const mendPic = lineOf(vii, st7);
+  check('job VII fresh-heavy mend line fault 1 through worn case',
+    mendPic.full && mendPic.fault === 1, JSON.stringify(mendPic));
+  const mend = proof(vii, st7);
+  check('job VII mend proof holds',
+    mend.event === 'proved' && st7.status === 'proved', mend.readout);
+  // Re-ink denied on VII (drying sealed until VIII), free.
+  const st7b = createState(vii);
+  const denied = applyAction(vii, st7b, { type: 'reink' });
+  check('job VII re-ink denied by name, free',
+    !denied.ok && /sealed until Job VIII/.test(denied.readout) &&
+    st7b.turn === 0, denied.readout);
+  // Re-ink denied on IX names the real reason (no drying binds).
+  const st9b = createState(LEVELS[8]);
+  const denied9 = applyAction(LEVELS[8], st9b, { type: 'reink' });
+  check('job IX re-ink denial accurate (no drying binds)',
+    !denied9.ok && /No drying binds/.test(denied9.readout) &&
+    st9b.turn === 0, denied9.readout);
+
+  // VIII drying tax, explicit: par line fault 2 as set after
+  // the target drifts +2, fault 0 re-inked before proofing.
+  const viii = LEVELS[7];
+  const st8 = createState(viii);
+  for (const i of LINES[8]) set(viii, st8, i);
+  check('job VIII target dried +2 across seven settings',
+    inkTargetNow(viii, st8) === viii.inkTarget + 2 &&
+    lineOf(viii, st8).fault === 2, JSON.stringify(lineOf(viii, st8)));
+  const re = applyAction(viii, st8, { type: 'reink' });
+  check('job VIII re-ink before proof restores fault 0',
+    re.ok && /re-inked|glossy/.test(re.readout) &&
+    lineOf(viii, st8).fault === 0, re.readout);
+  const p8 = proof(viii, st8);
+  check('job VIII re-inked proof holds rank S',
+    p8.event === 'proved' && st8.rank === 'S', p8.readout);
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);

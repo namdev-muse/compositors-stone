@@ -1,12 +1,15 @@
-// The Compositor's Stone v0.3.0 — solver certification + bot gates.
+// The Compositor's Stone v0.4.0 — solver certification + bot gates.
 // The solver searches set-sequences (memoised on used-mask + last
 // sort, pruned by the measure) and certifies each job solvable at
 // par with a best fault; a second pass counts distinct holding
-// lines. Greedy one-strategy bots (widest-first, narrowest-first,
-// tray order, ink-greedy pace) and seeded random bots must fail;
-// no-input must fail.
+// lines. At M4 an action solver re-runs VII-XII under the live
+// rules (effective ink incl. pied damage, target drift by sets,
+// as-set vs re-ink-before-proof) for the ablation table. Greedy
+// one-strategy bots (widest-first, narrowest-first, tray order,
+// ink-greedy pace) and seeded random bots must fail under the
+// shipped rules; no-input must fail.
 import {
-  LEVELS, createState, applyAction, lineOf,
+  LEVELS, createState, applyAction, lineOf, rankFor, sortInk,
 } from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -18,8 +21,14 @@ function check(name, cond, extra) {
 // Best fault over all legal set-sequences, with the sort count of
 // the best line (par) and one best line itself. DP over
 // (mask, last) keeping, per clash count, the fewest sorts — width
-// and ink are functions of the mask alone.
-function solve(level) {
+// and ink are functions of the mask alone. opts carry the live
+// rules for the M4 action solver: targetForPop(pop) is the ink
+// target after that many settings (drying drift; constant when
+// re-inked), pied {damaged, damageInk, atTurn} subtracts the
+// damage once the drop has landed (pop >= atTurn). Worn sorts do
+// not tax the first proof, so VII's first-proof numbers equal
+// sealed by construction — the wear ablation is the re-proof.
+function solve(level, opts = {}) {
   const n = level.tray.length, N = 1 << n;
   const W = new Int16Array(N), I = new Int16Array(N), pop = new Int8Array(N);
   for (let m = 1; m < N; m++) {
@@ -61,15 +70,35 @@ function solve(level) {
   }
   let bestFault = Infinity, bestPar = Infinity, bestAt = -1, bestClash = 0;
   let holdingLines = 0, exactLines = 0;
+  let holdingPar = 0, sPar = 0, bestParFault = Infinity;
+  let sealedHolding = 0, retainedHolding = 0, minPopExact = Infinity;
   for (let mask = 1; mask < N; mask++) {
     if (W[mask] !== level.measure) continue;
+    if (pop[mask] < minPopExact) minPopExact = pop[mask];
+    let ink = I[mask];
+    if (opts.pied && pop[mask] >= opts.pied.atTurn &&
+        ((mask >> opts.pied.damaged) & 1)) {
+      ink -= opts.pied.damageInk;
+    }
+    const target = opts.targetForPop
+      ? opts.targetForPop(pop[mask]) : level.inkTarget;
     for (let last = 0; last < n; last++) {
       const d = dp[mask * n + last];
       if (!d) continue;
       for (const [c, v] of d) {
         exactLines += v.count;
-        const fault = Math.abs(I[mask] - level.inkTarget) +
+        const fault = Math.abs(ink - target) + c * level.clashPenalty;
+        const sealedFault = Math.abs(I[mask] - level.inkTarget) +
           c * level.clashPenalty;
+        if (sealedFault <= level.tolerance) {
+          sealedHolding += v.count;
+          if (fault <= level.tolerance) retainedHolding += v.count;
+        }
+        if (pop[mask] === level.par) {
+          if (fault < bestParFault) bestParFault = fault;
+          if (fault <= level.tolerance) holdingPar += v.count;
+          if (fault <= level.tolerance * 0.25) sPar += v.count;
+        }
         if (fault <= level.tolerance) {
           holdingLines += v.count;
           if (fault < bestFault ||
@@ -96,7 +125,9 @@ function solve(level) {
     if (clash(prevLast, last)) c--;
     at = entry.prev;
   }
-  return { bestFault, bestPar, holdingLines, exactLines, line };
+  return { bestFault, bestPar, holdingLines, exactLines, line,
+    holdingPar, sPar, bestParFault, sealedHolding, retainedHolding,
+    minPopExact };
 }
 
 // One-strategy bots: each repeatedly sets one fitting sort by its
@@ -121,13 +152,17 @@ const BOTS = {
     fits.reduce((a, b) => level.tray[b].width > level.tray[a].width ? b : a),
   'narrowest-first': (level, st, fits) =>
     fits.reduce((a, b) => level.tray[b].width < level.tray[a].width ? b : a),
-  'tray-order': (level, st, fits) => fits[0],
-  // Ink-greedy: keep ink on the proportional pace to the target.
+  // Tray order follows the case as it sits — after pied type
+  // swaps two places, this bot follows the swapped case.
+  'tray-order': (level, st, fits) =>
+    st.trayOrder.find((i) => fits.includes(i)),
+  // Ink-greedy: keep effective ink on the proportional pace to
+  // the current (possibly dried) target.
   'ink-greedy': (level, st, fits, pic) =>
     fits.reduce((a, b) => {
       const err = (i) => Math.abs(
-        (pic.ink + level.tray[i].ink) -
-        level.inkTarget * (pic.width + level.tray[i].width) / level.measure);
+        (pic.ink + sortInk(level, st, i)) -
+        pic.target * (pic.width + level.tray[i].width) / level.measure);
       return err(b) < err(a) ? b : a;
     }),
 };
@@ -186,13 +221,114 @@ for (const level of LEVELS) {
     const r = applyAction(level, st, { type: 'set', sort: i });
     check(`job ${level.n} solver set ${level.tray[i].glyph} legal`, r.ok, r.readout);
   }
+  const liveFault = lineOf(level, st).fault;
   const r = applyAction(level, st, { type: 'proof' });
-  check(`job ${level.n} solver line proofs at par, rank S`,
-    st.status === 'proved' && st.rank === 'S' &&
-    st.line.length === level.par, r.readout);
+  check(`job ${level.n} sealed solver line proofs at par under shipped rules (fault ${liveFault})`,
+    st.status === 'proved' && st.line.length === level.par &&
+    st.rank === rankFor(level, liveFault), r.readout);
+  if (level.n <= 7) {
+    check(`job ${level.n} solver line still rank S live`,
+      st.rank === 'S', st.rank);
+  }
 }
 
-console.log('bot: one-strategy gates');
+console.log('bot: M4 action solver + ablation (VII-XII, live rules)');
+// Honest ablation note: raw holding-line counts RISE live on
+// VIII-XII, because drift/damage shift the target toward the
+// heavy exact-fill ink distribution — the systems tax the
+// sealed solution shape (retention, S-at-par, best fault at
+// par), not the raw count. The table prints all of it; the
+// checks assert the tax where it actually lands.
+console.log('  job | sealed best/hold/S-par | live as-set best/hold/S-par/retained | re-inked best/hold');
+for (const level of LEVELS.slice(6)) {
+  const sealed = solve(level);
+  const liveOpts = {
+    targetForPop: level.rules.drying
+      ? (pop) => level.inkTarget +
+        Math.floor(pop / level.drying.driftEvery) * level.drying.driftBy
+      : null,
+    pied: level.rules.pied ? level.pied : null,
+  };
+  const live = solve(level, liveOpts);
+  const reinked = level.rules.drying ? solve(level, {
+    targetForPop: () => level.inkTarget,
+    // The re-ink turn itself can drop pied type.
+    pied: level.rules.pied
+      ? { ...level.pied, atTurn: level.pied.atTurn - 1 } : null,
+  }) : null;
+  console.log(`  job ${level.n} ${level.name}: sealed ${sealed.bestFault}/${sealed.holdingLines}/${sealed.sPar}` +
+    ` | live ${live.bestFault}/${live.holdingLines}/${live.sPar}/${live.retainedHolding}` +
+    (reinked ? ` | re-inked ${reinked.bestFault}/${reinked.holdingLines}` : '') +
+    ` | live best line [${live.line.map((i) => level.tray[i].glyph).join(' ')}]`);
+  if (level.rules.pied) {
+    check(`job ${level.n} pied lands before any proof (atTurn ${level.pied.atTurn} < par ${level.par}, <= min sorts ${live.minPopExact})`,
+      level.pied.atTurn < level.par &&
+      level.pied.atTurn <= live.minPopExact);
+  }
+  check(`job ${level.n} live as-set solvable (best fault ${live.bestFault} <= tolerance)`,
+    live.bestFault <= level.tolerance, live.bestFault);
+  // Replay the live best line through the real sim, as set.
+  const st = createState(level);
+  for (const i of live.line) applyAction(level, st, { type: 'set', sort: i });
+  const pic = lineOf(level, st);
+  check(`job ${level.n} action-solver line fault matches sim (${live.bestFault})`,
+    pic.full && pic.fault === live.bestFault, JSON.stringify(pic));
+  applyAction(level, st, { type: 'proof' });
+  check(`job ${level.n} action-solver line proofs live`,
+    st.status === 'proved', st.readout);
+  if (reinked) {
+    check(`job ${level.n} re-inked solvable (best fault ${reinked.bestFault})`,
+      reinked.bestFault <= level.tolerance, reinked.bestFault);
+    const st2 = createState(level);
+    for (const i of reinked.line) applyAction(level, st2, { type: 'set', sort: i });
+    applyAction(level, st2, { type: 'reink' });
+    const pic2 = lineOf(level, st2);
+    check(`job ${level.n} re-inked solver line fault matches sim (${reinked.bestFault})`,
+      pic2.full && pic2.fault === reinked.bestFault, JSON.stringify(pic2));
+    applyAction(level, st2, { type: 'proof' });
+    check(`job ${level.n} re-inked solver line proofs live`,
+      st2.status === 'proved', st2.readout);
+  }
+  if (level.n === 7) {
+    check('job VII first-proof live equals sealed (wear not yet accrued)',
+      live.holdingLines === sealed.holdingLines &&
+      live.bestFault === sealed.bestFault);
+    // Wear ablation: re-proofing the best line faults by its
+    // sort count (-1 ink per worn sort).
+    const stw = createState(level);
+    for (const i of sealed.line) applyAction(level, stw, { type: 'set', sort: i });
+    applyAction(level, stw, { type: 'proof' });
+    applyAction(level, stw, { type: 'reset' });
+    for (const i of sealed.line) applyAction(level, stw, { type: 'set', sort: i });
+    const rw = applyAction(level, stw, { type: 'proof' });
+    check(`job VII re-proof of best line faults at ${sealed.line.length} (wear ablation)`,
+      rw.event === 'faulted' && rw.proof.fault === sealed.line.length,
+      rw.readout);
+  }
+  if (level.n === 8) {
+    check('job VIII drying taxes sealed lines (retained < sealed holding)',
+      live.retainedHolding < sealed.holdingLines,
+      `${live.retainedHolding}/${sealed.holdingLines}`);
+    check('job VIII re-inking restores sealed holding + best fault',
+      reinked.holdingLines === sealed.holdingLines &&
+      reinked.bestFault === sealed.bestFault);
+  }
+  if ([9, 11, 12].includes(level.n)) {
+    check(`job ${level.n} live best fault higher than sealed (${live.bestFault} > ${sealed.bestFault})`,
+      live.bestFault > sealed.bestFault);
+  }
+  if ([9, 10, 11, 12].includes(level.n)) {
+    check(`job ${level.n} S-at-par lines taxed away live (${live.sPar} < ${sealed.sPar})`,
+      live.sPar < sealed.sPar);
+  }
+  if (level.n === 10) {
+    check('job X live best fault at par higher than sealed (1 > 0)',
+      live.bestParFault > sealed.bestParFault,
+      `${live.bestParFault}/${sealed.bestParFault}`);
+  }
+}
+
+console.log('bot: one-strategy gates (shipped rules)');
 for (const level of LEVELS) {
   for (const [name, pick] of Object.entries(BOTS)) {
     const st = runBot(level, pick);
@@ -200,6 +336,10 @@ for (const level of LEVELS) {
     console.log(`  job ${level.n} ${name}: ${st.status}, ` +
       `width ${pic.width}/${level.measure}, fault ${pic.fault}, ` +
       `line [${st.line.map((i) => level.tray[i].glyph).join(' ')}]`);
+    // Job IX pied retune (M4): damage moved ESTATE -> OFFER
+    // (ink 3 to 1) after ESTATE damage rescued ink-greedy
+    // (fault 4 sealed to 2 live, held); ink-greedy now faults
+    // at 5 live, so every one-strategy bot fails every job.
     check(`job ${level.n} ${name} bot fails`, st.status !== 'proved');
   }
   const idle = createState(level);

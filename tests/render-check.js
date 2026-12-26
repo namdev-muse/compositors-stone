@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.3.0 — headless render check:
+// The Compositor's Stone v0.4.0 — headless render check:
 // proof-sheet menu over the live shop, keyboard playthrough of
 // Job I at par, named denials, faulted proof, pause/settings
 // wiring, deep links, size sweep (1280x720 / 2560x1080 /
@@ -27,7 +27,7 @@ const press = async (k, ms = 230) => {
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
+  check('hook reports version 0.4.0', s.version === '0.4.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve job cards', s.jobCards === 12, String(s.jobCards));
@@ -41,8 +41,9 @@ try {
           return r.top >= 0 && r.bottom <= innerHeight;
         });
     }));
-  check('menu chips sealed (4)',
-    await page.locator('#menu-chips .chip.sealed').count() === 4);
+  check('menu chips unsealed (0 sealed, 4 live)',
+    await page.locator('#menu-chips .chip.sealed').count() === 0 &&
+    await page.locator('#menu-chips .chip.live').count() === 4);
   await page.waitForTimeout(700);
   await shotCheck(game, path.join(SHOTS, 'menu-1280x720.png'));
 
@@ -51,7 +52,11 @@ try {
   await page.waitForTimeout(500);
   s = await state();
   check('job I starts in play', s.screen === 'play' && s.level === 1, JSON.stringify(s));
-  check('sealed chips in HUD', s.sealedChips === 3, String(s.sealedChips));
+  check('job I HUD chips sealed 3, live 0',
+    s.sealedChips === 3 && s.liveChips === 0,
+    `${s.sealedChips}/${s.liveChips}`);
+  check('job I re-ink button disabled (no drying)',
+    await page.locator('#reink-btn').isDisabled());
   check('tray shows 11 sorts', s.trayCards === 11, String(s.trayCards));
   await press('Enter');
   s = await state();
@@ -217,14 +222,20 @@ try {
     JSON.stringify(s));
 
 
-  // Deep link to Job XII (climax): thirteen sorts, solver line
-  // FRISKET GAUGE RULE COMPOSE MEASURE PROOF INK QUOIN LETTER
-  // (indices 7,10,11,5,4,3,8,6,1 -> keys 8,q,w,6,5,4,9,7,2).
+  // Deep link to Job XII (climax, all three live): thirteen
+  // sorts, solver line FRISKET GAUGE RULE COMPOSE MEASURE
+  // PROOF INK QUOIN LETTER (indices 7,10,11,5,4,3,8,6,1 ->
+  // keys 8,q,w,6,5,4,9,7,2). Pied type drops at turn 7
+  // (GILDED/MASTER swap, MEASURE damaged), the target dries
+  // +1, so the line faults 2 as set and 1 re-inked.
   await game.goto('?level=12');
   s = await state();
   check('deep link starts job XII', s.screen === 'play' && s.level === 12,
     JSON.stringify(s));
   check('job XII tray shows 13 sorts', s.trayCards === 13, String(s.trayCards));
+  check('job XII all three chips live',
+    s.liveChips === 3 && s.sealedChips === 0,
+    `${s.liveChips}/${s.sealedChips}`);
   await shotCheck(game, path.join(SHOTS, 'job12-1280x720.png'));
   for (const k of ['8', 'q', 'w', '6', '5']) await press(k, 190);
   s = await state();
@@ -233,23 +244,86 @@ try {
   await shotCheck(game, path.join(SHOTS, 'job12-mid-1280x720.png'));
   for (const k of ['4', '9', '7', '2']) await press(k, 190);
   s = await state();
-  check('job XII measure filled, fault 0',
-    s.width === s.measure && s.fault === 0, JSON.stringify(s));
+  check('job XII measure filled, fault 2 as set (dried + pied)',
+    s.width === s.measure && s.fault === 2 && s.piedDone,
+    JSON.stringify(s));
+  await press('i', 320);
+  s = await state();
+  check('job XII re-ink before proof drops fault to 1',
+    s.fault === 1 && /re-inked/.test(s.readout), JSON.stringify(s));
   await press('Enter', 500);
   s = await state();
-  check('job XII proof holds at par 9, rank S',
-    s.status === 'proved' && s.rank === 'S' && s.line.length === 9,
-    JSON.stringify(s));
+  check('job XII proof holds at par 9, rank A, wear accrued',
+    s.status === 'proved' && s.rank === 'A' && s.line.length === 9 &&
+    s.wearTotal === 9, JSON.stringify(s));
   await page.waitForTimeout(1200);
+  check('job XII win overlay has no duplicate Job sheets',
+    await page.evaluate(() => {
+      const visible = [...document.querySelectorAll('#win button')]
+        .filter((b) => b.offsetParent !== null &&
+          b.textContent.includes('Job sheets'));
+      return visible.length === 1 &&
+        document.getElementById('win-menu-btn')
+          .classList.contains('hidden');
+    }));
   await shotCheck(game, path.join(SHOTS, 'job12-win-1280x720.png'));
 
-  // Deep link to Job VII: first of the deep jobs, thirteen sorts.
+  // Deep link to Job VII: worn sorts live, thirteen sorts.
   await game.goto('?level=7');
   s = await state();
   check('deep link starts job VII', s.screen === 'play' && s.level === 7,
     JSON.stringify(s));
   check('job VII tray shows 13 sorts', s.trayCards === 13, String(s.trayCards));
+  check('job VII worn chip live, others sealed',
+    s.liveChips === 1 && s.sealedChips === 2,
+    `${s.liveChips}/${s.sealedChips}`);
+  check('job VII hint teaches worn sorts',
+    /[Ww]orn sorts bind/.test(await page.locator('#hint').textContent()));
+  check('job VII re-ink button disabled',
+    await page.locator('#reink-btn').isDisabled());
   await shotCheck(game, path.join(SHOTS, 'job7-1280x720.png'));
+
+  // Deep link to Job VIII: ink drying live; target drifts +1
+  // after 3 settings, I re-inks it back.
+  await game.goto('?level=8');
+  s = await state();
+  check('deep link starts job VIII', s.screen === 'play' && s.level === 8,
+    JSON.stringify(s));
+  check('job VIII drying chip live',
+    s.liveChips === 1 && s.sealedChips === 2,
+    `${s.liveChips}/${s.sealedChips}`);
+  check('job VIII re-ink button enabled',
+    await page.locator('#reink-btn').isEnabled());
+  for (const k of ['1', '2', '3']) await press(k, 190);
+  s = await state();
+  check('job VIII target dried +1 after 3 turns',
+    s.target === 18 && s.inkAge === 3, JSON.stringify(s));
+  check('job VIII ink label shows dried drift',
+    /dried \+1/.test(await page.locator('#ink-label').textContent()));
+  await shotCheck(game, path.join(SHOTS, 'job8-1280x720.png'));
+  await press('i', 320);
+  s = await state();
+  check('job VIII press I re-inks (target back, readout named)',
+    s.target === 17 && s.inkAge === 0 && /re-inked/.test(s.readout),
+    JSON.stringify(s));
+
+  // Deep link to Job IX: pied type drops at turn 5, named.
+  await game.goto('?level=9');
+  s = await state();
+  check('deep link starts job IX', s.screen === 'play' && s.level === 9,
+    JSON.stringify(s));
+  check('job IX pied chip live, not yet dropped',
+    s.liveChips === 1 && !s.piedDone, JSON.stringify(s));
+  for (const k of ['1', '2', '3', '4', '5']) await press(k, 190);
+  s = await state();
+  check('job IX pied dropped at turn 5, readout names the sorts',
+    s.piedDone && /AUCTION and COTTAGE swap/.test(s.readout) &&
+    /OFFER is damaged/.test(s.readout), s.readout);
+  check('job IX pied banner shown',
+    /Pied type/.test(await page.locator('#banner').textContent()));
+  check('job IX damaged card marked in tray',
+    await page.locator('.sort-card.damaged').count() === 1);
+  await shotCheck(game, path.join(SHOTS, 'job9-pied-1280x720.png'));
 
   // Size sweep.
   await page.setViewportSize({ width: 2560, height: 1080 });
