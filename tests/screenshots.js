@@ -1,5 +1,5 @@
-// The Compositor's Stone v0.2.0 — capture the README/doc
-// screenshot set from the local build (menu, jobs I-VI, mid-line,
+// The Compositor's Stone v0.3.0 — capture the README/doc
+// screenshot set from the local build (menu, jobs I-XII, mid-line,
 // proof sequence, win, fault).
 import path from 'node:path';
 import { launchGame, GAME_DIR } from './browser-harness.js';
@@ -59,6 +59,19 @@ try {
   for (const k of ['1', '2', '3', '4', '5', '6', '7']) await press(k, 180);
   await press('Enter', 800);
   await game.shot(path.join(SHOTS, 'job5-fault-1280x720.png'));
+
+  await game.goto('?level=7');
+  await page.waitForTimeout(700);
+  await game.shot(path.join(SHOTS, 'job7-1280x720.png'));
+  await game.goto('?level=12');
+  await page.waitForTimeout(700);
+  await game.shot(path.join(SHOTS, 'job12-1280x720.png'));
+  for (const k of ['8', 'q', 'w', '6', '5']) await press(k, 200);
+  await game.shot(path.join(SHOTS, 'job12-mid-1280x720.png'));
+  for (const k of ['4', '9', '7', '2']) await press(k, 200);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(900);
+  await game.shot(path.join(SHOTS, 'job12-win-1280x720.png'));
   console.log('screenshots captured to docs/screenshots/');
   if (game.errors.length) console.error('console errors:', game.errors.join(' | '));
 } finally {

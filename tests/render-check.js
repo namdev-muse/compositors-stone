@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.2.0 — headless render check:
+// The Compositor's Stone v0.3.0 — headless render check:
 // proof-sheet menu over the live shop, keyboard playthrough of
 // Job I at par, named denials, faulted proof, pause/settings
 // wiring, deep links, size sweep (1280x720 / 2560x1080 /
@@ -27,10 +27,20 @@ const press = async (k, ms = 230) => {
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.2.0', s.version === '0.2.0', s.version);
+  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
-  check('six job cards', s.jobCards === 6, String(s.jobCards));
+  check('twelve job cards', s.jobCards === 12, String(s.jobCards));
+  check('menu fits 12 cards without scroll',
+    await page.evaluate(() => {
+      const b = document.querySelector('.board');
+      const cards = [...document.querySelectorAll('.job-card')];
+      return b.scrollHeight <= b.clientHeight + 1 &&
+        cards.every((c) => {
+          const r = c.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= innerHeight;
+        });
+    }));
   check('menu chips sealed (4)',
     await page.locator('#menu-chips .chip.sealed').count() === 4);
   await page.waitForTimeout(700);
@@ -206,6 +216,41 @@ try {
     s.status === 'proved' && s.rank === 'S' && s.line.length === 7,
     JSON.stringify(s));
 
+
+  // Deep link to Job XII (climax): thirteen sorts, solver line
+  // FRISKET GAUGE RULE COMPOSE MEASURE PROOF INK QUOIN LETTER
+  // (indices 7,10,11,5,4,3,8,6,1 -> keys 8,q,w,6,5,4,9,7,2).
+  await game.goto('?level=12');
+  s = await state();
+  check('deep link starts job XII', s.screen === 'play' && s.level === 12,
+    JSON.stringify(s));
+  check('job XII tray shows 13 sorts', s.trayCards === 13, String(s.trayCards));
+  await shotCheck(game, path.join(SHOTS, 'job12-1280x720.png'));
+  for (const k of ['8', 'q', 'w', '6', '5']) await press(k, 190);
+  s = await state();
+  check('job XII five sorts set mid-line', s.line.length === 5,
+    JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'job12-mid-1280x720.png'));
+  for (const k of ['4', '9', '7', '2']) await press(k, 190);
+  s = await state();
+  check('job XII measure filled, fault 0',
+    s.width === s.measure && s.fault === 0, JSON.stringify(s));
+  await press('Enter', 500);
+  s = await state();
+  check('job XII proof holds at par 9, rank S',
+    s.status === 'proved' && s.rank === 'S' && s.line.length === 9,
+    JSON.stringify(s));
+  await page.waitForTimeout(1200);
+  await shotCheck(game, path.join(SHOTS, 'job12-win-1280x720.png'));
+
+  // Deep link to Job VII: first of the deep jobs, thirteen sorts.
+  await game.goto('?level=7');
+  s = await state();
+  check('deep link starts job VII', s.screen === 'play' && s.level === 7,
+    JSON.stringify(s));
+  check('job VII tray shows 13 sorts', s.trayCards === 13, String(s.trayCards));
+  await shotCheck(game, path.join(SHOTS, 'job7-1280x720.png'));
+
   // Size sweep.
   await page.setViewportSize({ width: 2560, height: 1080 });
   await game.goto('?unlock=1');
@@ -223,6 +268,9 @@ try {
   await shotCheck(game, path.join(SHOTS, 'job1-1080x2340.png'));
   await game.goto('?unlock=1');
   await page.waitForTimeout(700);
+  s = await state();
+  check('portrait menu shows twelve job cards', s.jobCards === 12,
+    String(s.jobCards));
   await shotCheck(game, path.join(SHOTS, 'menu-1080x2340.png'));
 
   check('no console errors', game.errors.length === 0, game.errors.join(' | '));

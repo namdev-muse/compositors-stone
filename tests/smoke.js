@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.2.0 — sim smoke tests: set/remove/
+// The Compositor's Stone v0.3.0 — sim smoke tests: set/remove/
 // reset/proof rules, named free denials, fault arithmetic, ranks,
 // and the sealed depth systems bound in physics.js (worn sorts,
 // ink drying, pied type) exercised on unsealed copies.
@@ -17,13 +17,19 @@ const L1 = LEVELS[0], L2 = LEVELS[1], L3 = LEVELS[2];
 const set = (level, st, i) => applyAction(level, st, { type: 'set', sort: i });
 const proof = (level, st) => applyAction(level, st, { type: 'proof' });
 
-check('version 0.2.0', VERSION === '0.2.0', VERSION);
-check('six M2 jobs', LEVELS.length === 6);
+check('version 0.3.0', VERSION === '0.3.0', VERSION);
+check('twelve M3 jobs', LEVELS.length === 12);
 check('job names', L1.name === 'The Playbill' &&
   L2.name === 'The Broadside' && L3.name === 'The Colophon' &&
   LEVELS[3].name === 'The Handbill' &&
   LEVELS[4].name === 'The Almanac' &&
-  LEVELS[5].name === 'The Gazette');
+  LEVELS[5].name === 'The Gazette' &&
+  LEVELS[6].name === 'The Ballad Sheet' &&
+  LEVELS[7].name === 'The Trade Card' &&
+  LEVELS[8].name === 'The Auction Bill' &&
+  LEVELS[9].name === 'The Night Edition' &&
+  LEVELS[10].name === 'The Funeral Card' &&
+  LEVELS[11].name === 'The Masterwork');
 check('face names cover F/R/S/O',
   ['F', 'R', 'S', 'O'].every((f) => FACE_NAMES[f]));
 check('clash pairs SS/RO/OR',
@@ -260,6 +266,73 @@ check('rank B holds at tolerance', rankFor(L1, 4) === 'B' && rankFor(L2, 3) === 
     lightInks.slice(0, 6).reduce((a, b) => a + b, 0);
   check('gazette heavy pair cannot hold',
     pairFloor > L6.inkTarget + L6.tolerance, String(pairFloor));
+}
+
+
+// M3 jobs VII-XII: still sealed in the shipped data, but each
+// par line must hold under the rules that unseal at M4 (VII
+// worn, VIII drying, IX pied, X-XII all three). Solver lines
+// from tests/bot.js, replayed through unsealed copies.
+{
+  const LINES = {
+    7: [6, 12, 10, 8, 3, 4, 1],        // TUNE CAROL LYRIC HARPER LAMENT REFRAIN VERSE
+    8: [12, 11, 8, 9, 7, 5, 1],        // CHANDLER TANNER JOINER POTTER SADDLER DYER TAILOR
+    9: [12, 10, 3, 5, 11, 9, 0],       // TITLE MEADOW BIDDER OFFER COTTAGE TENANT ESTATE
+    10: [12, 8, 9, 7, 5, 2, 4, 0],     // NIGHT LANTERN CARRIER MIDNIGHT COPY PRESS WIRE EXTRA
+    11: [8, 11, 5, 4, 3, 10, 2, 0],    // BELL EPITAPH HEARSE CHAPEL PSALM SERMON VIGIL REQUIEM
+    12: [7, 10, 11, 5, 4, 3, 8, 6, 1], // FRISKET GAUGE RULE COMPOSE MEASURE PROOF INK QUOIN LETTER
+  };
+  const RULES = {
+    7: { worn: true, drying: false, pied: false },
+    8: { worn: false, drying: true, pied: false },
+    9: { worn: false, drying: false, pied: true },
+    10: { worn: true, drying: true, pied: true },
+    11: { worn: true, drying: true, pied: true },
+    12: { worn: true, drying: true, pied: true },
+  };
+  // Fault of the par line as set under live rules, and after
+  // re-inking the stone (VIII/X/XI/XII; VII/IX have no drying).
+  const FAULT = { 7: [0, null], 8: [2, 0], 9: [2, null],
+    10: [1, 0], 11: [2, 1], 12: [2, 1] };
+  check('pars VII-IX 7, X-XI 8, XII 9',
+    LEVELS[6].par === 7 && LEVELS[7].par === 7 &&
+    LEVELS[8].par === 7 && LEVELS[9].par === 8 &&
+    LEVELS[10].par === 8 && LEVELS[11].par === 9);
+  check('tolerances VII-IX 3, X-XII 2',
+    LEVELS.slice(6, 9).every((l) => l.tolerance === 3) &&
+    LEVELS.slice(9).every((l) => l.tolerance === 2));
+  for (const lv of LEVELS.slice(6)) {
+    const live = { ...lv, rules: RULES[lv.n] };
+    const st = createState(live);
+    for (const i of LINES[lv.n]) set(live, st, i);
+    const pic = lineOf(live, st);
+    check(`job ${lv.n} par line holds under unsealed rules (fault ${FAULT[lv.n][0]})`,
+      pic.full && pic.fault === FAULT[lv.n][0] &&
+      pic.fault <= lv.tolerance, JSON.stringify(pic));
+    const r = proof(live, st);
+    check(`job ${lv.n} unsealed proof holds at par`,
+      r.event === 'proved' && st.line.length === lv.par, r.readout);
+    if (FAULT[lv.n][1] !== null) {
+      const st2 = createState(live);
+      for (const i of LINES[lv.n]) set(live, st2, i);
+      applyAction(live, st2, { type: 'reink' });
+      const pic2 = lineOf(live, st2);
+      check(`job ${lv.n} re-inked par line fault ${FAULT[lv.n][1]}`,
+        pic2.fault === FAULT[lv.n][1], JSON.stringify(pic2));
+      proof(live, st2);
+      check(`job ${lv.n} re-inked proof holds`,
+        st2.status === 'proved', st2.readout);
+    }
+  }
+  // Pied drops land during the par lines of IX-XII and swap the
+  // recorded places; drying drift is what the fault above pays.
+  const ix = { ...LEVELS[8], rules: RULES[9] };
+  const stIx = createState(ix);
+  for (const i of LINES[9]) set(ix, stIx, i);
+  check('job IX pied dropped, AUCTION/COTTAGE swapped, ESTATE damaged',
+    stIx.piedDone && stIx.trayOrder.indexOf(7) === 11 &&
+    stIx.trayOrder.indexOf(11) === 7 &&
+    sortInk(ix, stIx, 0) === LEVELS[8].tray[0].ink - 2);
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);
