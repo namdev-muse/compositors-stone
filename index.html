@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Compositor's Stone</title>
+<meta name="description" content="A 3D movable-type composing puzzle. Set metal sorts into the composing stick to fill the measure exactly — ink near the target, faces that do not bite — then pull a proof by lamplight.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=0.1.0">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="floaters" aria-hidden="true"></div>
+
+<div id="hud" class="hidden">
+  <section id="sheet" aria-label="Job sheet">
+    <div class="sheet-head">
+      <h1 id="job-name">The Playbill</h1>
+      <div id="measure-box" aria-label="Measure filled">
+        <span id="measure-count">0 / 28</span>
+        <span id="measure-sub">units · par 6</span>
+      </div>
+    </div>
+    <p id="job-sub">Doors at dusk, by lamplight · Job I</p>
+    <div id="measure-bar" aria-hidden="true"></div>
+    <div id="ink-row">
+      <span id="ink-label">ink 0 · target 17 ±4</span>
+      <span id="clash-label">no clashes</span>
+    </div>
+    <div id="ink-gauge" aria-hidden="true">
+      <div id="ink-band"></div>
+      <div id="ink-marker"></div>
+    </div>
+    <p id="hint"></p>
+    <div id="rule-chips">
+      <span class="chip sealed">? Worn sorts · VII</span>
+      <span class="chip sealed">? Ink drying · VIII</span>
+      <span class="chip sealed">? Pied type · IX</span>
+    </div>
+    <p id="readout" role="status">The stick is empty. Choose a sort from the case.</p>
+  </section>
+
+  <div id="banner" class="hidden" role="status"></div>
+
+  <div id="tray-wrap">
+    <div id="tray-label">Type case — tap a sort to set it in the stick
+      <span id="tray-keys">keys 1–0 Q–E · ⌫ lift last · Enter proof</span></div>
+    <div id="tray" role="listbox" aria-label="Type sorts"></div>
+  </div>
+
+  <nav id="controls" aria-label="Compositor's tools">
+    <button id="proof-btn" class="tool-btn proof"><span>Pull proof</span><kbd>Enter</kbd></button>
+    <button id="remove-btn" class="tool-btn"><span>Lift last</span><kbd>⌫</kbd></button>
+    <button id="restart-btn" class="round-btn" title="Empty the stick (R)" aria-label="Reset job">R</button>
+    <button id="pause-btn" class="round-btn" title="Pause (P)" aria-label="Pause">II</button>
+    <button id="mute-btn" class="round-btn" title="Sound (M)" aria-label="Sound">Snd</button>
+    <button id="menu-btn" class="round-btn" title="Job sheets (Esc)" aria-label="Menu">≡</button>
+  </nav>
+</div>
+
+<div id="menu" class="overlay">
+  <section class="board">
+    <div class="board-rule"><span class="sort-mark" aria-hidden="true">Aa</span></div>
+    <h1 class="title">The Compositor's Stone</h1>
+    <p class="tagline">By lamplight, set the metal sorts into the
+    composing stick: fill the measure to the unit, keep the ink
+    near its target, and let no faces bite — then pull the proof
+    and see what the stone thinks of your line.</p>
+    <button id="play-btn" class="set-btn big"><span>Take up the stick</span></button>
+    <div id="job-cards"></div>
+    <div id="menu-chips">
+      <span class="chip sealed">? Worn sorts · VII</span>
+      <span class="chip sealed">? Ink drying · VIII</span>
+      <span class="chip sealed">? Pied type · IX</span>
+      <span class="chip sealed">? All three · X–XII</span>
+    </div>
+    <div class="board-foot">
+      <button id="how-btn" class="ghost-btn">How to compose</button>
+      <button id="settings-btn" class="ghost-btn">Settings</button>
+    </div>
+  </section>
+</div>
+
+<div id="how" class="overlay hidden">
+  <section class="board small">
+    <h2>How to compose</h2>
+    <p>One verb: <strong>set type</strong>. Tap a sort in the case
+    (or press <strong>1–0</strong>, then <strong>Q–E</strong> for a
+    fuller case) and it sets into the composing stick in order.
+    <strong>⌫</strong> or <strong>Z</strong> lifts the last sort
+    back out free, <strong>R</strong> empties the stick, and
+    <strong>Enter</strong> pulls a proof once the line exactly
+    fills the <strong>measure</strong>.</p>
+    <p>Every sort carries a <strong>width</strong>, an
+    <strong>ink weight</strong> and a left / right
+    <strong>face</strong> — flat, round, spur or open. The proof
+    holds when the width equals the measure and the total
+    <strong>fault</strong> stays within tolerance: fault is how
+    far the ink sits from its target, plus <strong>3 per clashing
+    pair</strong> — spur against spur, or a round face against an
+    open counter. The job sheet shows the line as set — measure,
+    ink against its band, clashes — never the line that would
+    hold. Every refusal is named and free, a faulted proof names
+    its faults and leaves the line in the stick to mend, and rank
+    is a proof stamp graded on fault against par.</p>
+    <p><strong>P</strong> pauses, <strong>M</strong> mutes,
+    <strong>.</strong> lets a turn pass. Three deeper rules wait
+    sealed in the case: <strong>worn sorts</strong> (VII — a sort
+    prints fainter with every proof pulled through it),
+    <strong>ink drying</strong> (VIII — the target drifts as the
+    stone dries; re-ink to reset it) and <strong>pied type</strong>
+    (IX — a sort drops, two case places swap, one sort is
+    damaged). From X all three bind together.</p>
+    <button class="set-btn close-btn" data-close="how"><span>Back to the stone</span></button>
+  </section>
+</div>
+
+<div id="settings" class="overlay hidden">
+  <section class="board small">
+    <h2>Settings</h2>
+    <label class="setting">Sound <input type="checkbox" id="set-sound" checked></label>
+    <label class="setting">Volume <input type="range" id="set-volume" min="0" max="100" value="80"></label>
+    <label class="setting">Reduce shake <input type="checkbox" id="set-shake"></label>
+    <label class="setting">Reduce flashing <input type="checkbox" id="set-flash"></label>
+    <button class="set-btn close-btn" data-close="settings"><span>Back to the stone</span></button>
+  </section>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <section class="board small">
+    <h2>The lamp is trimmed</h2>
+    <p>Paused. The line waits in the stick.</p>
+    <button id="resume-btn" class="set-btn"><span>Keep composing</span></button>
+    <button id="pause-menu-btn" class="ghost-btn">Job sheets</button>
+  </section>
+</div>
+
+<div id="win" class="overlay hidden">
+  <section class="board small">
+    <div id="win-stamp">S</div>
+    <h2 id="win-title">The proof holds</h2>
+    <p id="win-line"></p>
+    <button id="next-btn" class="set-btn"><span>Next job</span></button>
+    <button id="win-menu-btn" class="ghost-btn">Job sheets</button>
+  </section>
+</div>
+
+<script type="module" src="game.js?v=0.1.0"></script>
+</body>
+</html>
