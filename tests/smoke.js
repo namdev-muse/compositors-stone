@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.1.0 — sim smoke tests: set/remove/
+// The Compositor's Stone v0.2.0 — sim smoke tests: set/remove/
 // reset/proof rules, named free denials, fault arithmetic, ranks,
 // and the sealed depth systems bound in physics.js (worn sorts,
 // ink drying, pied type) exercised on unsealed copies.
@@ -17,10 +17,13 @@ const L1 = LEVELS[0], L2 = LEVELS[1], L3 = LEVELS[2];
 const set = (level, st, i) => applyAction(level, st, { type: 'set', sort: i });
 const proof = (level, st) => applyAction(level, st, { type: 'proof' });
 
-check('version 0.1.0', VERSION === '0.1.0', VERSION);
-check('three M1 jobs', LEVELS.length === 3);
+check('version 0.2.0', VERSION === '0.2.0', VERSION);
+check('six M2 jobs', LEVELS.length === 6);
 check('job names', L1.name === 'The Playbill' &&
-  L2.name === 'The Broadside' && L3.name === 'The Colophon');
+  L2.name === 'The Broadside' && L3.name === 'The Colophon' &&
+  LEVELS[3].name === 'The Handbill' &&
+  LEVELS[4].name === 'The Almanac' &&
+  LEVELS[5].name === 'The Gazette');
 check('face names cover F/R/S/O',
   ['F', 'R', 'S', 'O'].every((f) => FACE_NAMES[f]));
 check('clash pairs SS/RO/OR',
@@ -217,6 +220,46 @@ check('rank B holds at tolerance', rankFor(L1, 4) === 'B' && rankFor(L2, 3) === 
   check('pied: reset keeps swapped case + damage',
     st.piedDone && st.trayOrder.indexOf(a) === b &&
     st.damaged[L1.pied.damaged] === L1.pied.damageInk);
+}
+
+
+// M2 jobs: sawtooth shapes + the Almanac tray trap and its mend.
+{
+  const L4 = LEVELS[3], L5 = LEVELS[4], L6 = LEVELS[5];
+  check('sawtooth tolerances IV rest 4, V/VI spike 2',
+    L4.tolerance === 4 && L5.tolerance === 2 && L6.tolerance === 2);
+  check('pars IV 6, V 7, VI 8',
+    L4.par === 6 && L5.par === 7 && L6.par === 8);
+  // Setting straight down the Almanac tray fills the measure and
+  // faults at 3 (WEATHER too heavy where CLEAR belongs).
+  const st = createState(L5);
+  for (const i of [0, 1, 2, 3, 4, 5, 6]) set(L5, st, i);
+  const pic = lineOf(L5, st);
+  check('almanac tray order fills, faults at 3',
+    pic.full && pic.fault === 3 && pic.clashes === 0,
+    JSON.stringify(pic));
+  const r = proof(L5, st);
+  check('almanac tray proof faults, names heavy ink',
+    r.event === 'faulted' && /ink too heavy/.test(r.readout), r.readout);
+  // One lift, one set: the mend holds at fault 0.
+  applyAction(L5, st, { type: 'remove' });
+  set(L5, st, 7); // CLEAR
+  const r2 = proof(L5, st);
+  check('almanac one-sort mend holds rank S',
+    r2.event === 'proved' && st.rank === 'S' &&
+    st.line.length === L5.par, r2.readout);
+  // Gazette heavy sorts are poison in pairs: the two lightest
+  // heavy decoys plus the six lightest other sorts already ink
+  // past target + tolerance.
+  const heavy = L6.tray.filter((t) => t.ink >= 6);
+  check('gazette five heavy decoys', heavy.length === 5);
+  const lightInks = L6.tray.filter((t) => t.ink < 6)
+    .map((t) => t.ink).sort((a, b) => a - b);
+  const pairFloor = heavy.map((t) => t.ink).sort((a, b) => a - b)
+    .slice(0, 2).reduce((a, b) => a + b, 0) +
+    lightInks.slice(0, 6).reduce((a, b) => a + b, 0);
+  check('gazette heavy pair cannot hold',
+    pairFloor > L6.inkTarget + L6.tolerance, String(pairFloor));
 }
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);

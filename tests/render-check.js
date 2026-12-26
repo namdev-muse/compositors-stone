@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.1.0 — headless render check:
+// The Compositor's Stone v0.2.0 — headless render check:
 // proof-sheet menu over the live shop, keyboard playthrough of
 // Job I at par, named denials, faulted proof, pause/settings
 // wiring, deep links, size sweep (1280x720 / 2560x1080 /
@@ -27,10 +27,10 @@ const press = async (k, ms = 230) => {
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.1.0', s.version === '0.1.0', s.version);
+  check('hook reports version 0.2.0', s.version === '0.2.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
-  check('three job cards', s.jobCards === 3, String(s.jobCards));
+  check('six job cards', s.jobCards === 6, String(s.jobCards));
   check('menu chips sealed (4)',
     await page.locator('#menu-chips .chip.sealed').count() === 4);
   await page.waitForTimeout(700);
@@ -147,6 +147,64 @@ try {
     JSON.stringify(s));
   await page.waitForTimeout(1200);
   await shotCheck(game, path.join(SHOTS, 'job3-win-1280x720.png'));
+
+
+  // Deep link to Job VI (climax): thirteen sorts, solver line
+  // HARBOUR WEEKLY COURIER BRIDGE PARISH MARKET GAZETTE COUNCIL
+  // (indices 9,11,12,10,8,7,5,0 -> keys 0,w,e,q,9,8,6,1).
+  await game.goto('?level=6');
+  s = await state();
+  check('deep link starts job VI', s.screen === 'play' && s.level === 6,
+    JSON.stringify(s));
+  check('job VI tray shows 13 sorts', s.trayCards === 13, String(s.trayCards));
+  await shotCheck(game, path.join(SHOTS, 'job6-1280x720.png'));
+  for (const k of ['0', 'w', 'e', 'q']) await press(k, 190);
+  s = await state();
+  check('job VI four sorts set mid-line', s.line.length === 4,
+    JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'job6-mid-1280x720.png'));
+  for (const k of ['9', '8', '6', '1']) await press(k, 190);
+  s = await state();
+  check('job VI measure filled, fault 0',
+    s.width === s.measure && s.fault === 0, JSON.stringify(s));
+  await press('Enter', 500);
+  s = await state();
+  check('job VI proof holds at par 8, rank S',
+    s.status === 'proved' && s.rank === 'S' && s.line.length === 8,
+    JSON.stringify(s));
+  await page.waitForTimeout(1200);
+  await shotCheck(game, path.join(SHOTS, 'job6-win-1280x720.png'));
+
+  // Deep link to Job IV (rest): twelve sorts on the tray.
+  await game.goto('?level=4');
+  s = await state();
+  check('deep link starts job IV', s.screen === 'play' && s.level === 4,
+    JSON.stringify(s));
+  check('job IV tray shows 12 sorts', s.trayCards === 12, String(s.trayCards));
+  await shotCheck(game, path.join(SHOTS, 'job4-1280x720.png'));
+
+  // Deep link to Job V: tray order faults, one-sort mend holds.
+  await game.goto('?level=5');
+  s = await state();
+  check('deep link starts job V', s.screen === 'play' && s.level === 5,
+    JSON.stringify(s));
+  for (const k of ['1', '2', '3', '4', '5', '6', '7']) await press(k, 170);
+  s = await state();
+  check('job V tray order fills at fault 3',
+    s.width === s.measure && s.fault === 3, JSON.stringify(s));
+  await press('Enter', 500);
+  s = await state();
+  check('job V tray proof faults, line kept',
+    s.status === 'composing' && s.proofs === 1 &&
+    /ink too heavy/.test(s.readout), s.readout);
+  await shotCheck(game, path.join(SHOTS, 'job5-fault-1280x720.png'));
+  await press('Backspace', 250);
+  await press('8', 250);
+  await press('Enter', 500);
+  s = await state();
+  check('job V mend holds at par 7, rank S',
+    s.status === 'proved' && s.rank === 'S' && s.line.length === 7,
+    JSON.stringify(s));
 
   // Size sweep.
   await page.setViewportSize({ width: 2560, height: 1080 });
