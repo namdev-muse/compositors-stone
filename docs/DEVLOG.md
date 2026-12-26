@@ -1,5 +1,47 @@
 # Devlog — The Compositor's Stone
 
+## v0.4.0 — M4: the case unseals (2026-12-27)
+
+Worn sorts, ink drying and pied type bind at last, taught one
+at a time. **VII The Ballad Sheet** wears: a sort prints 1 ink
+fainter per proof pulled through it, worn stays worn through
+resets, and the clean line that proofs fault 0 first proofs
+fault 7 re-proofed — no single-sort swap mends the twice-worn
+line, but a fresh-heavy line (VERSE CHORUS TUNE BALLAD HARPER
+CAROL SONG, fault 1) does, so the faulted readout teaches
+mending with fresh sorts. **VIII The Trade Card** dries: the
+target drifts +1 every 3 turns (+2 across seven settings,
+clean line fault 2), and **I** re-inks it back to fault 0 at
+the cost of a turn. **IX The Auction Bill** drops pied type
+at turn 5 — AUCTION and COTTAGE swap places, OFFER is
+damaged ink 3 to 1, clean line fault 2 — and the readout now
+names the swapped and damaged sorts. **X–XII** bind all
+three: clean lines fault 1/2/2 as set, 0/1/1 re-inked. The
+job sheet carries live rule chips (worn live, drying target
++N, pied turn/dropped), tray cards show effective ink marked
+worn/damaged, the ink label shows the drift, a Re-ink tool
+button joins the controls, and the Masterwork win overlay no
+longer duplicates "Job sheets".
+
+Ablation by action solver (sealed → live as-set best
+fault / holding / S-at-par; re-inked where drying binds):
+VII 0/1,984/552 → 0/1,984/552 (re-proof fault 7), VIII
+0/1,632/96 → 0/4,662/240 (re-inked 0/1,632; retained sealed
+lines 480/1,632), IX 0/1,432/180 → 1/1,984/0, X
+0/1,584/1,584 → 0/5,686/0 (best at par 1, re-inked 0/2,562),
+XI 0/1,656/1,656 → 2/3,276/0 (re-inked 1/1,656), XII
+0/3,024/2,160 → 1/39,096/0 (re-inked 0/16,320). Raw holding
+counts rise live — drift/damage shift the target toward the
+heavy exact-fill distribution — so the tax is measured on
+retention, S-at-par (gone on IX–XII) and best fault (up on
+IX, XI, XII). Retune: pied damage on IX moved ESTATE →
+OFFER (ink 3 to 1) after ESTATE damage rescued ink-greedy
+(fault 4 sealed → 2 live, held); ink-greedy now faults at 5
+live. Widest/narrowest/tray-order/ink-greedy/no-input fail
+all twelve live; seeded random ≤0.47% (IX 0.06%).
+
+Next: M5 PEAK graphics + menu max-out.
+
 ## v0.3.0 — M3: twelve jobs (2026-12-27)
 
 The board is full: twelve job sheets, and the menu grids them
