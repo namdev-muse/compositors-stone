@@ -1,5 +1,40 @@
 # Devlog — The Compositor's Stone
 
+## v0.3.0 — M3: twelve jobs (2026-12-27)
+
+The board is full: twelve job sheets, and the menu grids them
+four across without scroll. **VII The Ballad Sheet** (36, 18 ±3,
+par 7) opens the deep half from an old case crowded with spur
+and open faces. **VIII The Trade Card** (35, 17 ±3, par 7) is
+nearly all spur faces — a spur may only follow a flat or a
+round. **IX The Auction Bill** (37, 18 ±3, par 7) is lifted by
+wide sorts, one sitting crooked in the case. **X The Night
+Edition** (38, 19 ±2, par 8), **XI The Funeral Card** (40,
+18 ±2, par 8) and **XII The Masterwork** (42, 20 ±2, par 9)
+close the book at tolerance 2, the lamplight deepening job by
+job.
+
+The three deeper rules stay sealed in the shop, but the jobs
+are now designed for them and the tests prove it: every par
+line VII–XII holds under the rules that unseal on it at M4.
+VII's clean line proofs fault 0 before wear accrues; VIII's
+proofs at fault 2 after the ink target drifts +2 across seven
+settings, fault 0 re-inked; IX's at fault 2 after pied type
+swaps AUCTION/COTTAGE and damages ESTATE; X at fault 1 (0
+re-inked), XI and XII at fault 2 (1 re-inked) with all three
+binding. Solver numbers on the new jobs: best fault 0 at par,
+holding lines 1,984 / 1,632 / 1,432 / 1,584 / 1,656 / 3,024,
+one-strategy bots fail all twelve, seeded random clears
+0.04% / 0.04% / 0.03% / 0.01% / 0.01% / 0.00%.
+
+Baseline visual scorecard taken on active-play captures this
+milestone; the M5 pass owns the gaps (menu board still covers
+much of the shop, sort glyphs in the stick read dark at
+distance, portrait shop small).
+
+Next: M4 unseals worn sorts VII, ink drying VIII and pied type
+IX, combined X–XII.
+
 ## v0.2.0 — M2: six jobs (2026-12-27)
 
 The board fills to six job sheets, sawtooth-paced. **IV The
