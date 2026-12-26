@@ -1,4 +1,4 @@
-/* The Compositor's Stone v0.3.0 — proof-sheet UI kit.
+/* The Compositor's Stone v0.4.0 — proof-sheet UI kit.
    Cream paper, ink black, oxblood stamps, warm wood. Every panel
    is a printed sheet; every button a sort block. Custom-authored
    for this shop — nothing here pastes into another game. */
@@ -61,7 +61,8 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 }
 #measure-bar .seg.clash { background: repeating-linear-gradient(45deg, var(--oxblood) 0 5px, var(--oxblood-bright) 5px 10px); }
 #ink-row {
-  display: flex; justify-content: space-between; margin-top: 9px;
+  display: flex; justify-content: space-between; flex-wrap: wrap;
+  gap: 2px 10px; margin-top: 9px;
   font-size: 13.5px; letter-spacing: 0.04em;
 }
 #ink-label { font-variant-numeric: tabular-nums; }
@@ -89,6 +90,12 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   padding: 3px 8px; border-radius: 2px; background: rgba(243, 231, 207, 0.6);
 }
 .chip.sealed { border-style: dashed; opacity: 0.75; }
+.chip.live {
+  border: 1.5px solid var(--oxblood); color: var(--oxblood);
+  font-weight: 700; background: rgba(122, 31, 26, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(122, 31, 26, 0.35);
+  transform: rotate(-0.6deg);
+}
 #readout {
   margin-top: 10px; padding-top: 9px; min-height: 40px;
   border-top: 2px solid var(--ink); font-size: 14.5px; line-height: 1.4;
@@ -156,6 +163,19 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   padding: 0 4px; transform: rotate(-9deg); background: rgba(243, 231, 207, 0.85);
 }
 .sort-card.overfill { filter: brightness(0.72); }
+.sort-card.worn {
+  background:
+    repeating-linear-gradient(115deg, rgba(243,231,207,0.10) 0 3px, transparent 3px 7px),
+    linear-gradient(160deg, #55555c, #3a3a40 55%, #2c2c31);
+}
+.sort-card.damaged {
+  background:
+    repeating-linear-gradient(-38deg, rgba(156,43,34,0.28) 0 3px, transparent 3px 8px),
+    linear-gradient(160deg, #5c565a, #403a3e 55%, #302a2e);
+  border-color: var(--oxblood);
+}
+.sort-card.worn .meta, .sort-card.damaged .meta { color: #ffb59d; font-weight: 700; }
+.sort-card.worn .glyph, .sort-card.damaged .glyph { color: #d9cdb2; }
 .sort-card.clash-next .faces { color: #ffb59d; }
 
 /* ---------- controls ---------- */
@@ -175,6 +195,11 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 .tool-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .tool-btn.proof { background: linear-gradient(#8c2720, var(--oxblood)); color: var(--paper); border-color: #4d130f; box-shadow: 0 4px 0 #4d130f, 0 8px 16px rgba(0,0,0,0.45); }
 .tool-btn.proof:hover { box-shadow: 0 6px 0 #4d130f, 0 10px 18px rgba(0,0,0,0.45); }
+#reink-btn:disabled {
+  opacity: 0.45; filter: saturate(0.35); cursor: default;
+  transform: none; box-shadow: 0 2px 0 var(--ink);
+}
+#reink-btn:disabled:hover { transform: none; box-shadow: 0 2px 0 var(--ink); }
 .tool-btn kbd, .round-btn { font-family: var(--serif); }
 .tool-btn kbd {
   font-size: 11px; border: 1px solid currentColor; border-radius: 3px;

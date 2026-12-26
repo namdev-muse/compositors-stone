@@ -1,12 +1,12 @@
-// The Compositor's Stone v0.3.0 — a lamplit letterpress shop in
+// The Compositor's Stone v0.4.0 — a lamplit letterpress shop in
 // Three.js. The sim is pure in physics.js; this file builds the
 // shop (stone table, composing stick, type case, press, hanging
 // proofs), animates setting type, and wires the proof-sheet UI.
 import * as THREE from 'three';
 import {
   VERSION, LEVELS, FACE_NAMES, facesClash,
-  createState, applyAction, lineOf,
-} from './physics.js?v=0.3.0';
+  createState, applyAction, lineOf, sortInk,
+} from './physics.js?v=0.4.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -532,7 +532,8 @@ function syncCaseBlocks(level, state) {
     const block = sortMesh(sort);
     block.scale.set(0.62, 0.34, 0.62);
     block.position.set(-1.8 + col * 0.9, 0.22, -1.03 + row * 1.03);
-    // One sort sits crooked — the pied tell, sealed until IX.
+    // One sort sits crooked — the pied tell before IX; from
+    // IX the drop itself swaps two of these blocks.
     if (pos === 3) block.rotation.y = 0.28;
     block.userData.sortIdx = sortIdx;
     if (state.used[sortIdx]) {
@@ -730,16 +731,24 @@ function buildTray() {
     const used = state.used[sortIdx];
     const over = !used && sort.width > pic.room;
     const clashNext = !used && last && facesClash(last.right, sort.left);
+    const effInk = sortInk(level, state, sortIdx);
+    const wornAmt = level.rules.worn ? state.wear[sortIdx] : 0;
+    const hurtAmt = state.damaged[sortIdx];
+    const inkKind = wornAmt && hurtAmt ? 'worn+damaged'
+      : wornAmt ? 'worn' : hurtAmt ? 'damaged' : '';
     card.className = 'sort-card' + (used ? ' used' : '') +
-      (over ? ' overfill' : '') + (clashNext ? ' clash-next' : '');
+      (over ? ' overfill' : '') + (clashNext ? ' clash-next' : '') +
+      (wornAmt ? ' worn' : '') + (hurtAmt ? ' damaged' : '');
     card.disabled = used;
-    card.title = `${sort.glyph} — ${sort.width} units, ink ${sort.ink}, ` +
+    card.title = `${sort.glyph} — ${sort.width} units, ink ${effInk}` +
+      (inkKind ? ` (printed ${sort.ink}, ${inkKind})` : '') + ', ' +
       `${FACE_NAMES[sort.left]} left face, ${FACE_NAMES[sort.right]} right face`;
-    const dots = '●'.repeat(Math.min(sort.ink, 8));
+    const dots = effInk ? '●'.repeat(Math.min(effInk, 8)) : '○';
     card.innerHTML =
       `<span class="key">${KEYMAP[pos].toUpperCase()}</span>` +
       `<span class="glyph">${sort.glyph}</span>` +
-      `<span class="meta">${sort.width}u · <span class="ink-dots">${dots}</span> ${sort.ink}</span>` +
+      `<span class="meta">${sort.width}u · <span class="ink-dots">${dots}</span> ${effInk}` +
+      (inkKind ? ` (${inkKind})` : '') + `</span>` +
       `<span class="faces">${faceMark(sort.left, false)} | ${faceMark(sort.right, clashNext)}</span>`;
     card.addEventListener('click', () => { ensureAudio(); doAction({ type: 'set', sort: sortIdx }); });
     card.addEventListener('mouseenter', () => {
@@ -750,8 +759,10 @@ function buildTray() {
           ? ` — ${FACE_NAMES[last.right]} against ${FACE_NAMES[sort.left]}: CLASH +${level.clashPenalty}`
           : last ? ' — faces sit clean' : '';
         const overText = over ? ` — only ${pic.room} units remain, it would overfill` : '';
+        const kindText = inkKind
+          ? ` (${inkKind}, printed ${sort.ink})` : '';
         $('readout').textContent =
-          `${sort.glyph}: ${sort.width} units, ink +${sort.ink} → ${pic.ink + sort.ink} ` +
+          `${sort.glyph}: ${sort.width} units, ink +${effInk}${kindText} → ${pic.ink + effInk} ` +
           `(target ${pic.target}), faces ${sort.left}|${sort.right}${clashText}${overText}.`;
         $('readout').classList.toggle('denied', !!over);
       }
@@ -763,6 +774,25 @@ function buildTray() {
     });
     tray.appendChild(card);
   });
+}
+
+function renderRuleChips(pic) {
+  const wrap = $('rule-chips');
+  const drift = pic.target - level.inkTarget;
+  const chips = [
+    level.rules.worn
+      ? ['live', 'Worn sorts — live'] : ['sealed', '? Worn sorts · VII'],
+    level.rules.drying
+      ? ['live', `Ink drying — target +${drift}`]
+      : ['sealed', '? Ink drying · VIII'],
+    level.rules.pied
+      ? ['live', state.piedDone
+        ? 'Pied type — dropped' : `Pied type — turn ${level.pied.atTurn}`]
+      : ['sealed', '? Pied type · IX'],
+  ];
+  wrap.innerHTML = chips
+    .map(([cls, label]) => `<span class="chip ${cls}">${label}</span>`)
+    .join('');
 }
 
 function refreshHud() {
@@ -779,8 +809,27 @@ function refreshHud() {
     seg.style.width = (level.tray[sortIdx].width / level.measure * 100) + '%';
     bar.appendChild(seg);
   });
+  let driftNote = '';
+  if (level.rules.drying) {
+    const drift = pic.target - level.inkTarget;
+    if (drift > 0) driftNote = ` (dried +${drift} · I re-inks)`;
+    else {
+      const k = level.drying.driftEvery -
+        (state.inkAge % level.drying.driftEvery);
+      driftNote = ` (dries in ${k} turn${k > 1 ? 's' : ''})`;
+    }
+  }
   $('ink-label').textContent =
-    `ink ${pic.ink} · target ${pic.target} ±${level.tolerance}`;
+    `ink ${pic.ink} · target ${pic.target} ±${level.tolerance}${driftNote}`;
+  renderRuleChips(pic);
+  const reinkBtn = $('reink-btn');
+  reinkBtn.disabled = !level.rules.drying;
+  reinkBtn.title = level.rules.drying
+    ? 'Re-ink the stone (I) — resets the dried target, spends a turn'
+    : 'Re-ink (I) — no drying binds on this job';
+  $('tray-keys').textContent = level.rules.drying
+    ? 'keys 1–0 Q–E · ⌫ lift last · I re-ink · Enter proof'
+    : 'keys 1–0 Q–E · ⌫ lift last · Enter proof';
   const clashLabel = $('clash-label');
   clashLabel.textContent = pic.clashes
     ? `${pic.clashes} clash${pic.clashes > 1 ? 'es' : ''} (+${pic.clashFault} fault)`
@@ -882,6 +931,19 @@ function doAction(action) {
     }
   } else if (action.type === 'wait') {
     sfx.hover();
+  } else if (action.type === 'reink') {
+    sfx.lift();
+    if (result.event !== 'pied') {
+      showBanner('Stone re-inked', 1500);
+      floater('stone re-inked');
+    }
+  }
+  if (result.event === 'pied') {
+    sfx.fault();
+    if (!settings.shake) trauma = Math.min(1, trauma + 0.2);
+    showBanner('Pied type!', 2400);
+    floater('pied type — check the case', true);
+    syncSorts(level, state, action.type === 'set');
   }
   refreshHud();
   return result;
@@ -899,8 +961,10 @@ function showWin() {
     `${state.proofs} proof${state.proofs > 1 ? 's' : ''} pulled. ` +
     (levelIdx + 1 < LEVELS.length
       ? 'The next job sheet is on the board.'
-      : 'That is the last sheet on the board — for now. Worn sorts, drying ink and pied type wait in the sealed case.');
+      : 'That is the last sheet on the board — the Masterwork stands, worn, dried and pied, and it held.');
   $('next-btn').textContent = levelIdx + 1 < LEVELS.length ? 'Next job' : 'Job sheets';
+  $('win-menu-btn').classList.toggle('hidden',
+    levelIdx + 1 >= LEVELS.length);
   $('win').classList.remove('hidden');
 }
 
@@ -1016,6 +1080,7 @@ document.querySelectorAll('.close-btn').forEach((btn) => {
 });
 $('proof-btn').addEventListener('click', () => { ensureAudio(); doAction({ type: 'proof' }); });
 $('remove-btn').addEventListener('click', () => { ensureAudio(); doAction({ type: 'remove' }); });
+$('reink-btn').addEventListener('click', () => { ensureAudio(); doAction({ type: 'reink' }); });
 $('restart-btn').addEventListener('click', () => { ensureAudio(); doAction({ type: 'reset' }); });
 $('pause-btn').addEventListener('click', pause);
 $('mute-btn').addEventListener('click', () => { ensureAudio(); toggleMute(); });
@@ -1158,6 +1223,9 @@ window.__compositor = {
       turn: state.turn, readout: $('readout').textContent,
       trayCards: document.querySelectorAll('.sort-card').length,
       sealedChips: document.querySelectorAll('#rule-chips .chip.sealed').length,
+      liveChips: document.querySelectorAll('#rule-chips .chip.live').length,
+      piedDone: state.piedDone, inkAge: state.inkAge,
+      wearTotal: state.wear.reduce((a, b) => a + b, 0),
       jobCards: document.querySelectorAll('.job-card').length,
     };
   },

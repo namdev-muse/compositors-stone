@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.3.0 — pure deterministic sim.
+// The Compositor's Stone v0.4.0 — pure deterministic sim.
 // No DOM, no randomness: setting type, measure, ink, kerning
 // clashes, named denials and ranks live here; the browser only
 // animates them.
@@ -25,13 +25,16 @@
 // faulted proof names its faults (ink too light / too heavy,
 // clashing faces) while the line stays in the stick to mend.
 //
-// Depth systems, bound here behind per-job rules flags and SEALED
-// at M1 (unsealed at M4, taught one at a time: worn sorts VII,
-// ink drying VIII, pied type IX, all three combined X-XII).
-// Jobs I-VI keep them sealed so the measure/ink/face lesson
-// lands first; their data rides in every job definition and the
-// shop shows the tells subtly (a worn sort's dull face, the ink
-// stone's sheen, one sort sitting crooked in the case):
+// Depth systems, bound here behind per-job rules flags and
+// UNSEALED at M4, taught one at a time: worn sorts VII, ink
+// drying VIII, pied type IX, all three combined X-XII. Jobs
+// I-VI keep them sealed so the measure/ink/face lesson lands
+// first; their data rides in every job definition and the shop
+// shows the tells subtly there (a worn sort's dull face, the
+// ink stone's sheen, one sort sitting crooked in the case).
+// From VII the tells are legible: live rule chips, effective
+// ink on the tray cards, a drift note on the ink gauge, and a
+// pied readout that names the swapped and damaged sorts:
 //   worn   — a sort prints fainter with every proof pulled
 //            through it: effective ink drops by wearPerProof per
 //            proof. A line that held once may proof light twice.
@@ -45,7 +48,7 @@
 // re-proofing the same line, and pied type breaks a memorised
 // tray. The stone shows widths, ink and faces — never the line.
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 export const FACE_NAMES = {
   F: 'flat', R: 'round', S: 'spur', O: 'open',
@@ -202,8 +205,8 @@ export const LEVELS = [
   {
     n: 7, name: 'The Ballad Sheet', place: 'A lament for the miller’s daughter',
     measure: 36, inkTarget: 18, tolerance: 3, clashPenalty: 3,
-    // First of the deep jobs, still sealed at M3: worn sorts
-    // unseal here at M4. The case is old — spur and open faces
+    // First of the deep jobs: worn sorts unseal here. The
+    // case is old — spur and open faces
     // crowd it, so most orderings of the light sorts bite
     // somewhere; the six heavy sorts proof too dark in company.
     tray: [
@@ -217,18 +220,17 @@ export const LEVELS = [
     ],
     worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
     pied: { atTurn: 9, swap: [0, 12], damaged: 2, damageInk: 2 },
-    rules: { worn: false, drying: false, pied: false },
+    rules: { worn: true, drying: false, pied: false },
     par: 7,
-    hint: 'Seven sorts from an old case: spur and open faces crowd it, and some faces sit dull with age. Order the light sorts so nothing bites — the heavy sorts proof too dark in company.',
+    hint: 'Worn sorts bind here: a sort prints 1 ink fainter for every proof pulled through it, and worn stays worn for the job. Make the first proof count — or mend with fresh sorts, or leave and re-take the job from the board for an unworn case. Spur and open faces crowd this old case.',
     lamp: 0xff9442, wall: 0x2a1c0f,
   },
   {
     n: 8, name: 'The Trade Card', place: 'Every craftsman in the parish, one card',
     measure: 35, inkTarget: 17, tolerance: 3, clashPenalty: 3,
-    // Ink drying unseals here at M4 (driftEvery 3: the target
-    // has crept +2 by the time seven sorts are set, so the
-    // clean line proofs at fault 2 unless the stone is
-    // re-inked). Sealed at M3, the ink-stone sheen is the tell.
+    // Ink drying unseals here (driftEvery 3: the target has
+    // crept +2 by the time seven sorts are set, so the clean
+    // line proofs at fault 2 unless the stone is re-inked).
     tray: [
       so('BAKER', 4, 8, 'F', 'S'), so('TAILOR', 6, 3, 'S', 'S'),
       so('BUTCHER', 6, 8, 'O', 'F'), so('COOPER', 5, 6, 'S', 'R'),
@@ -240,18 +242,20 @@ export const LEVELS = [
     ],
     worn: { wearPerProof: 1 }, drying: { driftEvery: 3, driftBy: 1 },
     pied: { atTurn: 8, swap: [0, 12], damaged: 0, damageInk: 2 },
-    rules: { worn: false, drying: false, pied: false },
+    rules: { worn: false, drying: true, pied: false },
     par: 7,
-    hint: 'Thirteen craftsmen, seven places. Nearly every face in this case is a spur — a spur may only follow a flat or a round, so plan the joins before the widths.',
+    hint: 'Ink drying binds here: as the stone dries the ink target drifts +1 every 3 turns. Press I to re-ink (it spends a turn) — best just before you proof. Nearly every face is a spur: a spur may only follow a flat or a round.',
     lamp: 0xff8e3a, wall: 0x26180d,
   },
   {
     n: 9, name: 'The Auction Bill', place: 'The cottage, the meadow, and all therein',
     measure: 37, inkTarget: 18, tolerance: 3, clashPenalty: 3,
-    // Pied type unseals here at M4: at turn 5 the AUCTION and
-    // COTTAGE places swap and ESTATE is damaged (ink 4 to 2),
+    // Pied type unseals here: at turn 5 the AUCTION and
+    // COTTAGE places swap and OFFER is damaged (ink 3 to 1),
     // so the clean line proofs at fault 2 after the drop.
-    // Sealed at M3; one sort already sits crooked in the case.
+    // (Retuned at M4: damaging ESTATE rescued the ink-greedy
+    // bot, fault 4 sealed to 2 live; OFFER leaves it faulting
+    // at 5, so one-strategy play fails IX like every job.)
     tray: [
       so('ESTATE', 7, 4, 'R', 'O'), so('HAMMER', 7, 5, 'R', 'F'),
       so('PARCEL', 6, 8, 'S', 'S'), so('BIDDER', 5, 2, 'S', 'R'),
@@ -262,16 +266,16 @@ export const LEVELS = [
       so('TITLE', 3, 4, 'S', 'O'),
     ],
     worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
-    pied: { atTurn: 5, swap: [7, 11], damaged: 0, damageInk: 2 },
-    rules: { worn: false, drying: false, pied: false },
+    pied: { atTurn: 5, swap: [7, 11], damaged: 5, damageInk: 2 },
+    rules: { worn: false, drying: false, pied: true },
     par: 7,
-    hint: 'Wide sorts do the lifting here — four of the seven places want six units or more. One sort sits crooked in the case; mind it, and mind the spur faces between the wide sorts.',
+    hint: 'Pied type binds here: at turn 5 a sort drops — two case places swap and one sort is damaged, printing fainter. Wide sorts do the lifting; mind the spur faces between them, and check the case after the drop.',
     lamp: 0xff8832, wall: 0x22150b,
   },
   {
     n: 10, name: 'The Night Edition', place: 'Set after midnight, out with the carrier',
     measure: 38, inkTarget: 19, tolerance: 2, clashPenalty: 3,
-    // All three depth systems bind from here at M4. Drift
+    // All three depth systems bind from here. Drift
     // (every 5) lifts the target +1 across eight settings;
     // pied type at turn 6 swaps RUMOUR and NIGHT and damages
     // RUMOUR (ink 7 to 5, still poison). The clean line holds
@@ -287,15 +291,15 @@ export const LEVELS = [
     ],
     worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
     pied: { atTurn: 6, swap: [1, 12], damaged: 1, damageInk: 2 },
-    rules: { worn: false, drying: false, pied: false },
+    rules: { worn: true, drying: true, pied: true },
     par: 8,
-    hint: 'Tolerance 2 again, and the lamp is low. Three wide sorts anchor the line; the small sorts between them must be chosen by ink and face together, not one at a time.',
+    hint: 'All three bind now: worn sorts, drying ink, pied type at turn 6. Re-ink (I) before proofing, and do not spend proofs lightly. Tolerance 2; three wide sorts anchor the line, the small sorts chosen by ink and face together.',
     lamp: 0xff822a, wall: 0x1e1209,
   },
   {
     n: 11, name: 'The Funeral Card', place: 'Black borders, set with a steady hand',
     measure: 40, inkTarget: 18, tolerance: 2, clashPenalty: 3,
-    // Combined systems at M4: drift every 5 (+1 across eight
+    // Combined systems: drift every 5 (+1 across eight
     // settings) and pied type at turn 6 swapping COFFIN and
     // EPITAPH, EPITAPH damaged (ink 4 to 3). The clean line
     // holds at fault 2 as set, fault 1 re-inked.
@@ -310,16 +314,16 @@ export const LEVELS = [
     ],
     worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
     pied: { atTurn: 6, swap: [6, 11], damaged: 11, damageInk: 1 },
-    rules: { worn: false, drying: false, pied: false },
+    rules: { worn: true, drying: true, pied: true },
     par: 8,
-    hint: 'Forty units, tolerance 2, and five sorts ink 6 or more. The line that holds is built almost entirely from the quiet sorts — but their open faces bite against every round.',
+    hint: 'All three bind: worn, drying, pied type at turn 6. Re-ink (I) before proofing. Forty units, tolerance 2 — the line that holds is built from the quiet sorts, whose open faces bite against every round.',
     lamp: 0xff7c22, wall: 0x1a1007,
   },
   {
     n: 12, name: 'The Masterwork', place: 'The piece by which the shop is judged',
     measure: 42, inkTarget: 20, tolerance: 2, clashPenalty: 3,
     // Climax: nine sorts, the widest measure, tolerance 2.
-    // Combined systems at M4: drift every 6 (+1 across nine
+    // Combined systems: drift every 6 (+1 across nine
     // settings), pied type at turn 7 swapping GILDED and
     // MASTER and damaging MEASURE (ink 3 to 2). The clean
     // line holds at fault 2 as set, fault 1 re-inked; worn
@@ -335,9 +339,9 @@ export const LEVELS = [
     ],
     worn: { wearPerProof: 1 }, drying: { driftEvery: 6, driftBy: 1 },
     pied: { atTurn: 7, swap: [2, 12], damaged: 4, damageInk: 1 },
-    rules: { worn: false, drying: false, pied: false },
+    rules: { worn: true, drying: true, pied: true },
     par: 9,
-    hint: 'Nine sorts, forty-two units, tolerance 2: no clash carried and the ink within two. Every face in this case bites something — the joins are the whole job.',
+    hint: 'All three bind, and the first proof is the cheap one: worn sorts tax every re-proof, the target dries, pied type drops at turn 7. Re-ink (I) before proofing. Nine sorts, forty-two units, tolerance 2 — the joins are the whole job.',
     lamp: 0xff761a, wall: 0x160d05,
   },
 ];
@@ -411,6 +415,19 @@ export function rankFor(level, fault) {
   return 'B';
 }
 
+// The pied readout names what dropped: the swapped glyphs and
+// the damaged glyph with its ink loss, so the player can find
+// them in the case without memorising the tray.
+export function piedReadout(level) {
+  const [a, b] = level.pied.swap;
+  const hurt = level.tray[level.pied.damaged];
+  return `A sort drops in the case — pied type! ` +
+    `${level.tray[a].glyph} and ${level.tray[b].glyph} swap places, ` +
+    `and ${hurt.glyph} is damaged (ink ${hurt.ink} to ` +
+    `${hurt.ink - level.pied.damageInk}, -${level.pied.damageInk}). ` +
+    `Check the case before you set on.`;
+}
+
 function deny(state, readout) {
   state.readout = readout;
   return { ok: false, readout };
@@ -462,19 +479,23 @@ export function applyAction(level, state, action) {
   if (action.type === 'wait') {
     const ev = spendTurn(level, state);
     state.readout = ev === 'pied'
-      ? 'A sort drops in the case — pied type! Two places have swapped, and one sort is damaged.'
+      ? piedReadout(level)
       : 'You let the lamp burn a moment. Nothing is set.';
     return { ok: true, readout: state.readout, event: ev || 'wait' };
   }
   if (action.type === 'reink') {
     if (!level.rules.drying) {
-      return deny(state,
-        'Re-inking is sealed until Job VIII. The stone is fresh yet.');
+      return deny(state, level.n < 8
+        ? 'Re-inking is sealed until Job VIII. The stone is fresh yet.'
+        : 'No drying binds on this job — the stone needs no re-inking.');
     }
     state.inkAge = 0;
     const ev = spendTurn(level, state);
     state.inkAge = 0;
-    state.readout = 'The brayer rolls the stone glossy again.';
+    state.readout = ev === 'pied'
+      ? piedReadout(level) + ' The stone is re-inked, for what that is worth.'
+      : 'The stone is re-inked — the brayer rolls it glossy again, target back to ' +
+        `${level.inkTarget}.`;
     return { ok: true, readout: state.readout, event: ev || 'reink' };
   }
   if (action.type === 'remove') {
@@ -521,7 +542,10 @@ export function applyAction(level, state, action) {
         proof: state.lastProof };
     }
     state.readout =
-      `The proof faults at ${pic.fault} (tolerance ${level.tolerance}): ${faults.join('; ')}. Mend the line and pull again.`;
+      `The proof faults at ${pic.fault} (tolerance ${level.tolerance}): ${faults.join('; ')}. Mend the line and pull again.` +
+      (level.rules.worn
+        ? ` The line's sorts are now worn (-1 ink each); mending may want fresh sorts.`
+        : '');
     return { ok: true, readout: state.readout, event: 'faulted',
       proof: state.lastProof };
   }
@@ -546,7 +570,7 @@ export function applyAction(level, state, action) {
   const ev = spendTurn(level, state);
   const now = lineOf(level, state);
   state.readout = ev === 'pied'
-    ? 'A sort drops in the case — pied type! Two places have swapped, and one sort is damaged.'
+    ? piedReadout(level)
     : now.full
       ? `${sort.glyph} fills the measure. Pull a proof (Enter) when the ink and faces please you.`
       : `${sort.glyph} set — ${now.width} of ${level.measure} units, ink ${now.ink} against ${now.target}.`;

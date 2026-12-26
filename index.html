@@ -6,7 +6,7 @@
 <title>The Compositor's Stone</title>
 <meta name="description" content="A 3D movable-type composing puzzle. Set metal sorts into the composing stick to fill the measure exactly — ink near the target, faces that do not bite — then pull a proof by lamplight.">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -35,11 +35,7 @@
       <div id="ink-marker"></div>
     </div>
     <p id="hint"></p>
-    <div id="rule-chips">
-      <span class="chip sealed">? Worn sorts · VII</span>
-      <span class="chip sealed">? Ink drying · VIII</span>
-      <span class="chip sealed">? Pied type · IX</span>
-    </div>
+    <div id="rule-chips"></div>
     <p id="readout" role="status">The stick is empty. Choose a sort from the case.</p>
   </section>
 
@@ -54,6 +50,7 @@
   <nav id="controls" aria-label="Compositor's tools">
     <button id="proof-btn" class="tool-btn proof"><span>Pull proof</span><kbd>Enter</kbd></button>
     <button id="remove-btn" class="tool-btn"><span>Lift last</span><kbd>⌫</kbd></button>
+    <button id="reink-btn" class="tool-btn" disabled><span>Re-ink</span><kbd>I</kbd></button>
     <button id="restart-btn" class="round-btn" title="Empty the stick (R)" aria-label="Reset job">R</button>
     <button id="pause-btn" class="round-btn" title="Pause (P)" aria-label="Pause">II</button>
     <button id="mute-btn" class="round-btn" title="Sound (M)" aria-label="Sound">Snd</button>
@@ -72,10 +69,10 @@
     <button id="play-btn" class="set-btn big"><span>Take up the stick</span></button>
     <div id="job-cards"></div>
     <div id="menu-chips">
-      <span class="chip sealed">? Worn sorts · VII</span>
-      <span class="chip sealed">? Ink drying · VIII</span>
-      <span class="chip sealed">? Pied type · IX</span>
-      <span class="chip sealed">? All three · X–XII</span>
+      <span class="chip live">Worn sorts · VII</span>
+      <span class="chip live">Ink drying · VIII</span>
+      <span class="chip live">Pied type · IX</span>
+      <span class="chip live">All three · X–XII</span>
     </div>
     <div class="board-foot">
       <button id="how-btn" class="ghost-btn">How to compose</button>
@@ -107,13 +104,16 @@
     its faults and leaves the line in the stick to mend, and rank
     is a proof stamp graded on fault against par.</p>
     <p><strong>P</strong> pauses, <strong>M</strong> mutes,
-    <strong>.</strong> lets a turn pass. Three deeper rules wait
-    sealed in the case: <strong>worn sorts</strong> (VII — a sort
-    prints fainter with every proof pulled through it),
-    <strong>ink drying</strong> (VIII — the target drifts as the
-    stone dries; re-ink to reset it) and <strong>pied type</strong>
-    (IX — a sort drops, two case places swap, one sort is
-    damaged). From X all three bind together.</p>
+    <strong>.</strong> lets a turn pass. Three deeper rules
+    unseal one at a time: <strong>worn sorts</strong> (VII — a
+    sort prints 1 ink fainter for every proof pulled through
+    it, and worn stays worn for the job), <strong>ink
+    drying</strong> (VIII — the target drifts +1 every few turns
+    as the stone dries; <strong>I</strong> re-inks, spending a
+    turn) and <strong>pied type</strong> (IX — at a set turn a
+    sort drops: two case places swap and one sort is damaged).
+    From X all three bind together, and the first proof is the
+    cheap one. The job sheet's chips say which rules bind.</p>
     <button class="set-btn close-btn" data-close="how"><span>Back to the stone</span></button>
   </section>
 </div>
@@ -148,6 +148,6 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>
