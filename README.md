@@ -48,15 +48,23 @@ tolerance, **A** at most 60%, **B** holds at all. **P** pauses,
 | IV | The Handbill | 30 | 18 | 4 | 6 |
 | V | The Almanac | 34 | 16 | 2 | 7 |
 | VI | The Gazette | 38 | 19 | 2 | 8 |
+| VII | The Ballad Sheet | 36 | 18 | 3 | 7 |
+| VIII | The Trade Card | 35 | 17 | 3 | 7 |
+| IX | The Auction Bill | 37 | 18 | 3 | 7 |
+| X | The Night Edition | 38 | 19 | 2 | 8 |
+| XI | The Funeral Card | 40 | 18 | 2 | 8 |
+| XII | The Masterwork | 42 | 20 | 2 | 9 |
 
 The board sawtooths: IV rests (tolerance back to 4, one clash
 carried if the ink is near exact), V spikes (tolerance 2 — no
 clash carried, and the case sits almost in reading order: set
 straight down the tray and the proof faults one sort too heavy),
-VI climaxes the sealed jobs (eight sorts, five heavy decoys that
-are poison in pairs). Six more job sheets are coming (VII–XII),
-with three
-deeper rules unsealed one at a time:
+VI climaxes the first half (eight sorts, five heavy decoys that
+are poison in pairs). The second half deepens the case: VII–IX
+each carry one of the three deeper rules in their design (still
+sealed at v0.3.0, unsealing one at a time), and X–XII combine
+all three, up to The Masterwork — nine sorts, forty-two units,
+tolerance 2, every face in the case biting something:
 
 - **Worn sorts** (VII) — a sort prints fainter with every proof
   pulled through it; a line that held once may proof light twice.
@@ -65,12 +73,15 @@ deeper rules unsealed one at a time:
 - **Pied type** (IX) — a sort drops in the case: two places swap
   and one sort is damaged for the rest of the job.
 
-From X all three bind together. At v0.2.0 they are sealed: bound
-in the sim and smoke-tested, shown in the shop as `?` chips, but
-not yet binding on Jobs I–VI. Their seeds show in the new jobs:
-V teaches the one-sort mend and re-proof that worn sorts will
-tax, and every job definition carries its wear, drift and pied
-data.
+From X all three bind together. At v0.3.0 they are still
+sealed: bound in the sim and smoke-tested, shown in the shop as
+`?` chips, but not yet binding on any job. The twelve jobs are
+designed for them, though — every par line VII–XII is verified
+in tests to hold under the rules that will unseal on it (the
+Trade Card's clean line proofs at fault 2 once the ink has
+dried, fault 0 re-inked; the Auction Bill's at fault 2 after
+pied type damages ESTATE; the Masterwork's at fault 2 with all
+three binding, fault 1 re-inked).
 
 ![The proof holds on Job III](docs/screenshots/job3-win-1280x720.png)
 
@@ -83,9 +94,10 @@ data.
   setting, measure, ink, kerning clashes, named denials, ranks,
   and the sealed depth systems behind per-job rules flags.
 - Every job is solver-certified in `tests/bot.js` (best fault 0
-  at par; widest-first, narrowest-first, tray-order and
-  ink-greedy bots all fail; seeded random clears at most 0.47% on Job I, down to 0.01% on
-  Job VI).
+  at par on all twelve; widest-first, narrowest-first,
+  tray-order and ink-greedy bots all fail every job; seeded
+  random clears at most 0.47% on Job I, down to 0.00% on
+  Job XII).
 - Web Audio synth SFX (sort clack, proof pull, press thump, proof
   stamp), settings for sound / volume / reduce shake / reduce
   flashing, progress in localStorage.

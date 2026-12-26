@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.2.0 — pure deterministic sim.
+// The Compositor's Stone v0.3.0 — pure deterministic sim.
 // No DOM, no randomness: setting type, measure, ink, kerning
 // clashes, named denials and ranks live here; the browser only
 // animates them.
@@ -45,7 +45,7 @@
 // re-proofing the same line, and pied type breaks a memorised
 // tray. The stone shows widths, ink and faces — never the line.
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const FACE_NAMES = {
   F: 'flat', R: 'round', S: 'spur', O: 'open',
@@ -198,6 +198,147 @@ export const LEVELS = [
     par: 8,
     hint: 'Eight sorts, thirty-eight units, tolerance 2: no clash carried, ink within two. Five sorts ink 6 or more and they are poison in pairs — at most one heavy sort can ride, among the lightest company.',
     lamp: 0xff9a4a, wall: 0x2e2012,
+  },
+  {
+    n: 7, name: 'The Ballad Sheet', place: 'A lament for the miller’s daughter',
+    measure: 36, inkTarget: 18, tolerance: 3, clashPenalty: 3,
+    // First of the deep jobs, still sealed at M3: worn sorts
+    // unseal here at M4. The case is old — spur and open faces
+    // crowd it, so most orderings of the light sorts bite
+    // somewhere; the six heavy sorts proof too dark in company.
+    tray: [
+      so('MELODY', 3, 8, 'R', 'O'), so('VERSE', 4, 2, 'S', 'S'),
+      so('CHORUS', 7, 7, 'O', 'R'), so('LAMENT', 6, 4, 'S', 'S'),
+      so('REFRAIN', 6, 4, 'O', 'O'), so('SINGER', 4, 7, 'F', 'O'),
+      so('TUNE', 5, 1, 'R', 'S'), so('BALLAD', 6, 8, 'R', 'S'),
+      so('HARPER', 6, 2, 'F', 'R'), so('SONG', 3, 4, 'F', 'O'),
+      so('LYRIC', 4, 3, 'S', 'O'), so('DITTY', 3, 5, 'O', 'S'),
+      so('CAROL', 5, 2, 'R', 'R'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
+    pied: { atTurn: 9, swap: [0, 12], damaged: 2, damageInk: 2 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 7,
+    hint: 'Seven sorts from an old case: spur and open faces crowd it, and some faces sit dull with age. Order the light sorts so nothing bites — the heavy sorts proof too dark in company.',
+    lamp: 0xff9442, wall: 0x2a1c0f,
+  },
+  {
+    n: 8, name: 'The Trade Card', place: 'Every craftsman in the parish, one card',
+    measure: 35, inkTarget: 17, tolerance: 3, clashPenalty: 3,
+    // Ink drying unseals here at M4 (driftEvery 3: the target
+    // has crept +2 by the time seven sorts are set, so the
+    // clean line proofs at fault 2 unless the stone is
+    // re-inked). Sealed at M3, the ink-stone sheen is the tell.
+    tray: [
+      so('BAKER', 4, 8, 'F', 'S'), so('TAILOR', 6, 3, 'S', 'S'),
+      so('BUTCHER', 6, 8, 'O', 'F'), so('COOPER', 5, 6, 'S', 'R'),
+      so('SMITH', 3, 5, 'S', 'R'), so('DYER', 3, 1, 'S', 'R'),
+      so('MILLER', 5, 8, 'O', 'R'), so('SADDLER', 5, 2, 'O', 'R'),
+      so('JOINER', 6, 2, 'S', 'S'), so('POTTER', 3, 3, 'R', 'S'),
+      so('WEAVER', 6, 7, 'S', 'R'), so('TANNER', 5, 3, 'S', 'O'),
+      so('CHANDLER', 7, 3, 'S', 'F'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 3, driftBy: 1 },
+    pied: { atTurn: 8, swap: [0, 12], damaged: 0, damageInk: 2 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 7,
+    hint: 'Thirteen craftsmen, seven places. Nearly every face in this case is a spur — a spur may only follow a flat or a round, so plan the joins before the widths.',
+    lamp: 0xff8e3a, wall: 0x26180d,
+  },
+  {
+    n: 9, name: 'The Auction Bill', place: 'The cottage, the meadow, and all therein',
+    measure: 37, inkTarget: 18, tolerance: 3, clashPenalty: 3,
+    // Pied type unseals here at M4: at turn 5 the AUCTION and
+    // COTTAGE places swap and ESTATE is damaged (ink 4 to 2),
+    // so the clean line proofs at fault 2 after the drop.
+    // Sealed at M3; one sort already sits crooked in the case.
+    tray: [
+      so('ESTATE', 7, 4, 'R', 'O'), so('HAMMER', 7, 5, 'R', 'F'),
+      so('PARCEL', 6, 8, 'S', 'S'), so('BIDDER', 5, 2, 'S', 'R'),
+      so('GAVEL', 3, 8, 'S', 'F'), so('OFFER', 3, 3, 'S', 'S'),
+      so('CATALOG', 4, 8, 'S', 'F'), so('AUCTION', 7, 8, 'R', 'F'),
+      so('RESERVE', 4, 8, 'O', 'O'), so('TENANT', 6, 1, 'O', 'S'),
+      so('MEADOW', 6, 3, 'S', 'O'), so('COTTAGE', 7, 1, 'R', 'S'),
+      so('TITLE', 3, 4, 'S', 'O'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
+    pied: { atTurn: 5, swap: [7, 11], damaged: 0, damageInk: 2 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 7,
+    hint: 'Wide sorts do the lifting here — four of the seven places want six units or more. One sort sits crooked in the case; mind it, and mind the spur faces between the wide sorts.',
+    lamp: 0xff8832, wall: 0x22150b,
+  },
+  {
+    n: 10, name: 'The Night Edition', place: 'Set after midnight, out with the carrier',
+    measure: 38, inkTarget: 19, tolerance: 2, clashPenalty: 3,
+    // All three depth systems bind from here at M4. Drift
+    // (every 5) lifts the target +1 across eight settings;
+    // pied type at turn 6 swaps RUMOUR and NIGHT and damages
+    // RUMOUR (ink 7 to 5, still poison). The clean line holds
+    // at fault 1, or fault 0 re-inked.
+    tray: [
+      so('EXTRA', 3, 3, 'R', 'S'), so('RUMOUR', 6, 7, 'S', 'S'),
+      so('PRESS', 3, 1, 'R', 'O'), so('SIGNAL', 5, 7, 'O', 'R'),
+      so('WIRE', 4, 1, 'F', 'S'), so('COPY', 3, 1, 'R', 'R'),
+      so('FLASH', 3, 8, 'O', 'R'), so('MIDNIGHT', 7, 4, 'O', 'S'),
+      so('LANTERN', 7, 4, 'R', 'O'), so('CARRIER', 7, 2, 'S', 'O'),
+      so('RAILWAY', 6, 7, 'F', 'R'), so('BULLETIN', 4, 6, 'S', 'O'),
+      so('NIGHT', 4, 3, 'R', 'S'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
+    pied: { atTurn: 6, swap: [1, 12], damaged: 1, damageInk: 2 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 8,
+    hint: 'Tolerance 2 again, and the lamp is low. Three wide sorts anchor the line; the small sorts between them must be chosen by ink and face together, not one at a time.',
+    lamp: 0xff822a, wall: 0x1e1209,
+  },
+  {
+    n: 11, name: 'The Funeral Card', place: 'Black borders, set with a steady hand',
+    measure: 40, inkTarget: 18, tolerance: 2, clashPenalty: 3,
+    // Combined systems at M4: drift every 5 (+1 across eight
+    // settings) and pied type at turn 6 swapping COFFIN and
+    // EPITAPH, EPITAPH damaged (ink 4 to 3). The clean line
+    // holds at fault 2 as set, fault 1 re-inked.
+    tray: [
+      so('REQUIEM', 5, 2, 'O', 'O'), so('MOURNER', 6, 8, 'R', 'S'),
+      so('VIGIL', 5, 1, 'O', 'S'), so('PSALM', 5, 2, 'R', 'R'),
+      so('CHAPEL', 6, 2, 'R', 'R'), so('HEARSE', 5, 3, 'O', 'R'),
+      so('COFFIN', 4, 8, 'O', 'O'), so('CEMETERY', 7, 6, 'F', 'R'),
+      so('BELL', 3, 1, 'R', 'R'), so('WREATH', 5, 7, 'O', 'O'),
+      so('SERMON', 5, 3, 'F', 'O'), so('EPITAPH', 6, 4, 'F', 'O'),
+      so('ASHES', 4, 8, 'R', 'R'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
+    pied: { atTurn: 6, swap: [6, 11], damaged: 11, damageInk: 1 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 8,
+    hint: 'Forty units, tolerance 2, and five sorts ink 6 or more. The line that holds is built almost entirely from the quiet sorts — but their open faces bite against every round.',
+    lamp: 0xff7c22, wall: 0x1a1007,
+  },
+  {
+    n: 12, name: 'The Masterwork', place: 'The piece by which the shop is judged',
+    measure: 42, inkTarget: 20, tolerance: 2, clashPenalty: 3,
+    // Climax: nine sorts, the widest measure, tolerance 2.
+    // Combined systems at M4: drift every 6 (+1 across nine
+    // settings), pied type at turn 7 swapping GILDED and
+    // MASTER and damaging MEASURE (ink 3 to 2). The clean
+    // line holds at fault 2 as set, fault 1 re-inked; worn
+    // sorts tax any second proof through the same line.
+    tray: [
+      so('HONOUR', 5, 5, 'O', 'R'), so('LETTER', 7, 2, 'S', 'S'),
+      so('GILDED', 4, 8, 'O', 'O'), so('PROOF', 4, 3, 'O', 'S'),
+      so('MEASURE', 7, 3, 'R', 'S'), so('COMPOSE', 6, 3, 'S', 'S'),
+      so('QUOIN', 4, 3, 'S', 'R'), so('FRISKET', 5, 2, 'S', 'S'),
+      so('INK', 3, 1, 'O', 'O'), so('PLATEN', 7, 6, 'S', 'O'),
+      so('GAUGE', 3, 2, 'O', 'S'), so('RULE', 3, 1, 'O', 'O'),
+      so('MASTER', 5, 6, 'O', 'S'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 6, driftBy: 1 },
+    pied: { atTurn: 7, swap: [2, 12], damaged: 4, damageInk: 1 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 9,
+    hint: 'Nine sorts, forty-two units, tolerance 2: no clash carried and the ink within two. Every face in this case bites something — the joins are the whole job.',
+    lamp: 0xff761a, wall: 0x160d05,
   },
 ];
 
