@@ -45,8 +45,17 @@ tolerance, **A** at most 60%, **B** holds at all. **P** pauses,
 | I | The Playbill | 28 | 17 | 4 | 6 |
 | II | The Broadside | 31 | 17 | 3 | 6 |
 | III | The Colophon | 33 | 17 | 3 | 7 |
+| IV | The Handbill | 30 | 18 | 4 | 6 |
+| V | The Almanac | 34 | 16 | 2 | 7 |
+| VI | The Gazette | 38 | 19 | 2 | 8 |
 
-Nine more job sheets are coming to the board (IV–XII), with three
+The board sawtooths: IV rests (tolerance back to 4, one clash
+carried if the ink is near exact), V spikes (tolerance 2 — no
+clash carried, and the case sits almost in reading order: set
+straight down the tray and the proof faults one sort too heavy),
+VI climaxes the sealed jobs (eight sorts, five heavy decoys that
+are poison in pairs). Six more job sheets are coming (VII–XII),
+with three
 deeper rules unsealed one at a time:
 
 - **Worn sorts** (VII) — a sort prints fainter with every proof
@@ -56,9 +65,12 @@ deeper rules unsealed one at a time:
 - **Pied type** (IX) — a sort drops in the case: two places swap
   and one sort is damaged for the rest of the job.
 
-From X all three bind together. At v0.1.0 they are sealed: bound
+From X all three bind together. At v0.2.0 they are sealed: bound
 in the sim and smoke-tested, shown in the shop as `?` chips, but
-not yet binding on Jobs I–III.
+not yet binding on Jobs I–VI. Their seeds show in the new jobs:
+V teaches the one-sort mend and re-proof that worn sorts will
+tax, and every job definition carries its wear, drift and pied
+data.
 
 ![The proof holds on Job III](docs/screenshots/job3-win-1280x720.png)
 
@@ -72,7 +84,8 @@ not yet binding on Jobs I–III.
   and the sealed depth systems behind per-job rules flags.
 - Every job is solver-certified in `tests/bot.js` (best fault 0
   at par; widest-first, narrowest-first, tray-order and
-  ink-greedy bots all fail; seeded random clears at most 0.47%).
+  ink-greedy bots all fail; seeded random clears at most 0.47% on Job I, down to 0.01% on
+  Job VI).
 - Web Audio synth SFX (sort clack, proof pull, press thump, proof
   stamp), settings for sound / volume / reduce shake / reduce
   flashing, progress in localStorage.

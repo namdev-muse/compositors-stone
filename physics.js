@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.1.0 — pure deterministic sim.
+// The Compositor's Stone v0.2.0 — pure deterministic sim.
 // No DOM, no randomness: setting type, measure, ink, kerning
 // clashes, named denials and ranks live here; the browser only
 // animates them.
@@ -28,7 +28,7 @@
 // Depth systems, bound here behind per-job rules flags and SEALED
 // at M1 (unsealed at M4, taught one at a time: worn sorts VII,
 // ink drying VIII, pied type IX, all three combined X-XII).
-// Jobs I-III keep them sealed so the measure/ink/face lesson
+// Jobs I-VI keep them sealed so the measure/ink/face lesson
 // lands first; their data rides in every job definition and the
 // shop shows the tells subtly (a worn sort's dull face, the ink
 // stone's sheen, one sort sitting crooked in the case):
@@ -45,7 +45,7 @@
 // re-proofing the same line, and pied type breaks a memorised
 // tray. The stone shows widths, ink and faces — never the line.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export const FACE_NAMES = {
   F: 'flat', R: 'round', S: 'spur', O: 'open',
@@ -126,6 +126,78 @@ export const LEVELS = [
     par: 7,
     hint: 'Seven sorts, thirteen in the case, and six of them ink-heavy enough to sink the proof in pairs. Build light, then order the light sorts so no faces bite.',
     lamp: 0xffb168, wall: 0x3d2c1c,
+  },
+  {
+    n: 4, name: 'The Handbill', place: 'A fair-day notice, pasted by noon',
+    measure: 30, inkTarget: 18, tolerance: 4, clashPenalty: 3,
+    // Sawtooth rest after the Colophon: tolerance eases back to 4,
+    // so one clash can be carried if the ink lands near exact.
+    // Three wide sorts (7 units) do the heavy lifting; the two
+    // heavy-ink wide decoys (JUGGLER, LANTERNS) proof too dark
+    // together, so width must be bought with light ink.
+    tray: [
+      so('JUGGLER', 7, 6, 'R', 'S'), so('LANTERNS', 7, 8, 'F', 'O'),
+      so('MUSIC', 4, 2, 'R', 'F'), so('CAROUSEL', 7, 3, 'S', 'O'),
+      so('PRIZES', 3, 4, 'F', 'R'), so('TICKET', 3, 4, 'F', 'R'),
+      so('MARIGOLD', 7, 3, 'S', 'R'), so('RIBBON', 3, 3, 'F', 'R'),
+      so('CIDER', 3, 6, 'R', 'F'), so('FIDDLE', 4, 2, 'R', 'F'),
+      so('BANNERS', 4, 5, 'F', 'O'), so('HANDBILL', 4, 3, 'R', 'F'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 5, driftBy: 1 },
+    pied: { atTurn: 9, swap: [0, 11], damaged: 1, damageInk: 2 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 6,
+    hint: 'A rest after the Colophon: tolerance eases to 4, so one clash can be carried if the ink lands near exact. The wide sorts do the heavy lifting — but the two heavy-ink wide sorts proof too dark together.',
+    lamp: 0xffaa5e, wall: 0x382818,
+  },
+  {
+    n: 5, name: 'The Almanac', place: 'Planting days and weather signs',
+    measure: 34, inkTarget: 16, tolerance: 2, clashPenalty: 3,
+    // Spike: tolerance 2 means no clash can be carried at all.
+    // The case is set almost in reading order — setting straight
+    // down the tray fills the measure and faults at 3, one sort
+    // too heavy (WEATHER where CLEAR belongs). The mend is one
+    // lift and one set, then re-proof: the re-proofing lesson the
+    // worn sorts will later tax.
+    tray: [
+      so('SEASONS', 5, 3, 'R', 'O'), so('MOON', 4, 3, 'O', 'O'),
+      so('RAINS', 4, 2, 'O', 'R'), so('SOLSTICE', 7, 1, 'S', 'O'),
+      so('EQUINOX', 5, 2, 'S', 'F'), so('FROST', 5, 2, 'R', 'R'),
+      so('WEATHER', 4, 6, 'F', 'S'), so('CLEAR', 4, 3, 'F', 'O'),
+      so('STORM', 3, 8, 'S', 'F'), so('THUNDER', 5, 6, 'R', 'R'),
+      so('DROUGHT', 3, 8, 'O', 'F'), so('WINDS', 6, 6, 'F', 'F'),
+      so('ECLIPSE', 7, 7, 'O', 'F'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 4, driftBy: 1 },
+    pied: { atTurn: 8, swap: [6, 7], damaged: 12, damageInk: 3 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 7,
+    hint: 'Tolerance tightens to 2 — no clash can be carried now, and the ink must land within two. The case sits almost in reading order. Almost: check the last sort before you proof.',
+    lamp: 0xffa254, wall: 0x332414,
+  },
+  {
+    n: 6, name: 'The Gazette', place: 'The week’s news, set before the carrier rides',
+    measure: 38, inkTarget: 19, tolerance: 2, clashPenalty: 3,
+    // Climax of the sealed jobs: eight sorts at par, the widest
+    // measure yet, tolerance still 2. Five decoys ink 6-8 and are
+    // poison in pairs (two of them plus the six lightest sorts
+    // already proof past tolerance); at most one heavy sort can
+    // ride, and only among the lightest company.
+    tray: [
+      so('COUNCIL', 4, 3, 'S', 'O'), so('SCANDAL', 4, 6, 'F', 'F'),
+      so('MURDER', 4, 8, 'O', 'O'), so('ELECTION', 4, 6, 'F', 'O'),
+      so('VERDICT', 4, 8, 'O', 'R'), so('GAZETTE', 5, 4, 'R', 'O'),
+      so('HEADLINE', 6, 6, 'O', 'F'), so('MARKET', 6, 3, 'R', 'R'),
+      so('PARISH', 4, 1, 'R', 'F'), so('HARBOUR', 6, 1, 'S', 'O'),
+      so('BRIDGE', 4, 1, 'R', 'R'), so('WEEKLY', 5, 4, 'S', 'S'),
+      so('COURIER', 4, 2, 'R', 'S'),
+    ],
+    worn: { wearPerProof: 1 }, drying: { driftEvery: 4, driftBy: 1 },
+    pied: { atTurn: 10, swap: [0, 12], damaged: 5, damageInk: 2 },
+    rules: { worn: false, drying: false, pied: false },
+    par: 8,
+    hint: 'Eight sorts, thirty-eight units, tolerance 2: no clash carried, ink within two. Five sorts ink 6 or more and they are poison in pairs — at most one heavy sort can ride, among the lightest company.',
+    lamp: 0xff9a4a, wall: 0x2e2012,
   },
 ];
 
@@ -313,7 +385,7 @@ export function applyAction(level, state, action) {
       proof: state.lastProof };
   }
   if (action.type !== 'set') {
-    return deny(state, 'That is not compositor\u2019s work.');
+    return deny(state, 'That is not compositor’s work.');
   }
   const i = action.sort;
   if (i === null || i === undefined || i < 0 || i >= level.tray.length) {

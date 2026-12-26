@@ -1,4 +1,4 @@
-/* The Compositor's Stone v0.1.0 — proof-sheet UI kit.
+/* The Compositor's Stone v0.2.0 — proof-sheet UI kit.
    Cream paper, ink black, oxblood stamps, warm wood. Every panel
    is a printed sheet; every button a sort block. Custom-authored
    for this shop — nothing here pastes into another game. */
@@ -246,9 +246,9 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   text-decoration: underline; text-underline-offset: 4px; padding: 8px 12px;
 }
 .ghost-btn:hover { color: var(--oxblood-bright); }
-#job-cards { display: flex; gap: 14px; justify-content: center; margin: 24px 0 6px; flex-wrap: wrap; }
+#job-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 6px; }
 .job-card {
-  width: 226px; text-align: left; padding: 14px 16px 12px;
+  text-align: left; padding: 11px 14px 10px;
   background: linear-gradient(#fbf3dd, #efdfbc);
   border: 1.5px solid var(--ink-soft); color: var(--ink);
   box-shadow: 0 6px 14px rgba(60, 40, 20, 0.35), inset 0 0 0 3px rgba(243,231,207,0.9), inset 0 0 0 4px rgba(122,31,26,0.35);
@@ -257,8 +257,8 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 }
 .job-card:hover:not(:disabled) { transform: translateY(-5px) rotate(-0.6deg); box-shadow: 0 12px 22px rgba(60,40,20,0.4), inset 0 0 0 3px rgba(243,231,207,0.9), inset 0 0 0 4px rgba(122,31,26,0.35); }
 .job-card .job-no { font-size: 11.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--oxblood); font-weight: 700; }
-.job-card .job-title { display: block; font-size: 21px; font-weight: 700; margin: 3px 0 2px; }
-.job-card .job-place { display: block; font-style: italic; font-size: 13.5px; color: var(--ink-soft); min-height: 34px; }
+.job-card .job-title { display: block; font-size: 19px; font-weight: 700; margin: 3px 0 2px; }
+.job-card .job-place { display: block; font-style: italic; font-size: 13px; color: var(--ink-soft); min-height: 32px; }
 .job-card .job-meta { display: block; font-size: 13px; margin-top: 7px; border-top: 1px solid rgba(87,67,46,0.5); padding-top: 7px; font-variant-numeric: tabular-nums; }
 .job-card .job-rank {
   position: absolute; top: 10px; right: 12px; width: 34px; height: 34px;
@@ -310,5 +310,6 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   .round-btn { width: 36px; height: 36px; }
   .sort-card { width: 72px; }
   .board { padding: 22px 20px 18px; }
+  #job-cards { grid-template-columns: repeat(2, 1fr); }
   #banner { font-size: 19px; top: 12%; }
 }
