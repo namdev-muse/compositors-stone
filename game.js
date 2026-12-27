@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.5.1 — a lamplit letterpress shop in
+// The Compositor's Stone v1.0.0 — a lamplit letterpress shop in
 // Three.js. The sim is pure in physics.js; this file builds the
 // shop (stone table, composing stick, type case, press, hanging
 // proofs), animates setting type, and wires the proof-sheet UI.
@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {
   VERSION, LEVELS, FACE_NAMES, facesClash,
   createState, applyAction, lineOf, sortInk,
-} from './physics.js?v=0.5.1';
+} from './physics.js?v=1.0.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];

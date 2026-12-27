@@ -5,7 +5,12 @@ Set metal sorts into the composing stick to fill the measure to
 the unit, keep the ink near its target, and let no faces bite —
 then pull the proof and see what the stone thinks of your line.
 
-**Play:** https://namdev-muse.github.io/compositors-stone/
+**Play (v1.0.0):** https://namdev-muse.github.io/compositors-stone/
+
+Twelve jobs, from The Playbill to The Masterwork — the second
+six unseal worn sorts, ink drying and pied type, taught one at
+a time and combined for the last three. Every job is
+solver-certified and every one-strategy bot fails it.
 
 ![The proof-sheet menu over the lamplit shop](docs/screenshots/menu-1280x720.png)
 
