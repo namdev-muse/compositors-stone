@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.5.0 — pure deterministic sim.
+// The Compositor's Stone v0.5.1 — pure deterministic sim.
 // No DOM, no randomness: setting type, measure, ink, kerning
 // clashes, named denials and ranks live here; the browser only
 // animates them.
@@ -48,7 +48,7 @@
 // re-proofing the same line, and pied type breaks a memorised
 // tray. The stone shows widths, ink and faces — never the line.
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 
 export const FACE_NAMES = {
   F: 'flat', R: 'round', S: 'spur', O: 'open',

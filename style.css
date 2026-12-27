@@ -1,4 +1,4 @@
-/* The Compositor's Stone v0.5.0 — proof-sheet UI kit.
+/* The Compositor's Stone v0.5.1 — proof-sheet UI kit.
    Cream paper, ink black, oxblood stamps, warm wood. Every panel
    is a printed sheet; every button a sort block. Custom-authored
    for this shop — nothing here pastes into another game. */
@@ -164,12 +164,13 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   color: rgba(240, 230, 210, 0.55); letter-spacing: 0.05em;
 }
 .sort-card .ink-dots { color: #16161a; letter-spacing: 1px; text-shadow: 0 1px 0 rgba(255,255,255,0.2); }
-.sort-card.used { filter: brightness(0.55) saturate(0.4); cursor: default; }
+.sort-card.used { filter: brightness(0.62) saturate(0.45); cursor: default; }
+.sort-card.used .glyph { font-size: 12px; padding-right: 30px; text-align: left; padding-left: 12px; }
 .sort-card.used::after {
-  content: 'SET'; position: absolute; inset: 4px 4px auto auto;
+  content: 'SET'; position: absolute; inset: 3px 3px auto auto;
   color: var(--oxblood-bright); border: 1.5px solid var(--oxblood-bright);
-  font-size: 10px; font-weight: 700; letter-spacing: 0.18em;
-  padding: 0 4px; transform: rotate(-9deg); background: rgba(243, 231, 207, 0.85);
+  font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em;
+  padding: 0 3px; transform: rotate(-9deg); background: rgba(243, 231, 207, 0.9);
 }
 .sort-card.overfill { filter: brightness(0.72); }
 .sort-card.worn {
@@ -215,13 +216,16 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   padding: 1px 5px; opacity: 0.75;
 }
 .round-btn {
-  width: 42px; height: 42px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f7ecd2, var(--paper-dim) 70%);
-  border: 1.5px solid var(--ink); color: var(--ink);
-  font-size: 14px; font-weight: 700;
-  box-shadow: 0 3px 0 var(--ink), 0 6px 12px rgba(0,0,0,0.4);
-  transition: transform 0.1s ease;
+  width: 46px; height: 42px; border-radius: 3px;
+  background: linear-gradient(160deg, #63636a, #434348 55%, #333338);
+  border: 1px solid #1e1e22; color: #f0e6d2;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.04em;
+  text-shadow: 0 -1px 0 rgba(0,0,0,0.8), 0 1px 1px rgba(255,255,255,0.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28),
+    inset 0 -6px 10px rgba(0,0,0,0.45), 0 3px 7px rgba(0,0,0,0.5);
+  transition: transform 0.1s ease, filter 0.1s ease;
 }
+.round-btn:hover { filter: brightness(1.16); }
 .round-btn:hover { transform: translateY(-2px) rotate(-3deg); }
 
 /* ---------- overlays / menu board ---------- */
