@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.5.1 — sim smoke tests: set/remove/
+// The Compositor's Stone v1.0.0 — sim smoke tests: set/remove/
 // reset/proof rules, named free denials, fault arithmetic, ranks,
 // and the depth systems unsealed at M4 (worn sorts VII, ink
 // drying VIII, pied type IX, all three X-XII) exercised on the
@@ -18,7 +18,7 @@ const L1 = LEVELS[0], L2 = LEVELS[1], L3 = LEVELS[2];
 const set = (level, st, i) => applyAction(level, st, { type: 'set', sort: i });
 const proof = (level, st) => applyAction(level, st, { type: 'proof' });
 
-check('version 0.5.1', VERSION === '0.5.1', VERSION);
+check('version 1.0.0', VERSION === '1.0.0', VERSION);
 check('twelve jobs', LEVELS.length === 12);
 check('job names', L1.name === 'The Playbill' &&
   L2.name === 'The Broadside' && L3.name === 'The Colophon' &&

@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.5.1 — headless render check:
+// The Compositor's Stone v1.0.0 — headless render check:
 // proof-sheet menu over the live shop, keyboard playthrough of
 // Job I at par, named denials, faulted proof, pause/settings
 // wiring, deep links, size sweep (1280x720 / 2560x1080 /
@@ -27,7 +27,7 @@ const press = async (k, ms = 230) => {
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.5.1', s.version === '0.5.1', s.version);
+  check('hook reports version 1.0.0', s.version === '1.0.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve job cards', s.jobCards === 12, String(s.jobCards));
