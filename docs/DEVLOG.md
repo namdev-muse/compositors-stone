@@ -1,5 +1,20 @@
 # Devlog — The Compositor's Stone
 
+## v1.0.0 — release (2026-12-27)
+
+The stone is set. Twelve jobs in a lamplit letterpress shop:
+set metal sorts to fill the measure exactly, keep the ink near
+its target, let no faces bite, and pull the proof. Jobs VII–IX
+unseal worn sorts, ink drying and pied type one at a time;
+X–XII combine all three up to The Masterwork (measure 42,
+tolerance 2, par 9). Every job is solver-certified (best fault
+0 sealed; re-certified under live rules), widest / narrowest /
+tray-order / ink-greedy / no-input bots fail all twelve, and
+seeded random clears at most 0.47%. The M5 lamplight pass —
+galley, cream glyphs, authored press, moonlit window, dust in
+the lamp halo — carries the release unchanged; v1.0.0 is the
+playtested build with the version set in type.
+
 ## v0.5.1 — playtest polish (2026-12-27)
 
 Live Job XII playtest fixes: the SET stamp no longer covers
