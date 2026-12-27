@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.5.0 — solver certification + bot gates.
+// The Compositor's Stone v0.5.1 — solver certification + bot gates.
 // The solver searches set-sequences (memoised on used-mask + last
 // sort, pruned by the measure) and certifies each job solvable at
 // par with a best fault; a second pass counts distinct holding

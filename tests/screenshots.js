@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.5.0 — capture the README/doc
+// The Compositor's Stone v0.5.1 — capture the README/doc
 // screenshot set from the local build (menu, jobs I-XII, mid-line,
 // proof sequence, win, fault).
 import path from 'node:path';
