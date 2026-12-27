@@ -1,4 +1,4 @@
-/* The Compositor's Stone v0.4.0 — proof-sheet UI kit.
+/* The Compositor's Stone v0.5.0 — proof-sheet UI kit.
    Cream paper, ink black, oxblood stamps, warm wood. Every panel
    is a printed sheet; every button a sort block. Custom-authored
    for this shop — nothing here pastes into another game. */
@@ -26,7 +26,7 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 /* ---------- HUD job sheet ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 #sheet {
-  position: absolute; top: 18px; left: 18px; width: 372px;
+  position: absolute; top: 16px; left: 16px; width: 354px;
   max-width: calc(100vw - 36px);
   background:
     linear-gradient(rgba(122, 31, 26, 0.06), rgba(122, 31, 26, 0) 46px),
@@ -35,7 +35,7 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   border: 1px solid #c9ae7d;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 4px var(--paper),
     inset 0 0 0 5px rgba(122, 31, 26, 0.45);
-  padding: 16px 20px 14px;
+  padding: 14px 18px 12px;
   transform: rotate(-0.4deg);
   pointer-events: auto;
   animation: sheet-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
@@ -45,7 +45,7 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   to { transform: rotate(-0.4deg) translateY(0); opacity: 1; }
 }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-#job-name { font-size: 27px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.05; }
+#job-name { font-size: 24px; white-space: nowrap; font-weight: 700; letter-spacing: 0.01em; line-height: 1.05; }
 #measure-box { text-align: right; flex: none; }
 #measure-count { display: block; font-size: 25px; font-weight: 700; color: var(--oxblood); line-height: 1; }
 #measure-sub { font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
@@ -82,12 +82,12 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   background: var(--ink); transition: left 0.25s ease;
 }
 #ink-marker.in-band { background: var(--oxblood); }
-#hint { font-size: 14px; line-height: 1.42; margin-top: 10px; color: #3d2c1c; }
+#hint { font-size: 13.5px; line-height: 1.42; margin-top: 10px; color: #3d2c1c; }
 #rule-chips, #menu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip {
-  font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
   border: 1px solid var(--ink-soft); color: var(--ink-soft);
-  padding: 3px 8px; border-radius: 2px; background: rgba(243, 231, 207, 0.6);
+  padding: 2px 6px; white-space: nowrap; border-radius: 2px; background: rgba(243, 231, 207, 0.6);
 }
 .chip.sealed { border-style: dashed; opacity: 0.75; }
 .chip.live {
@@ -97,7 +97,7 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   transform: rotate(-0.6deg);
 }
 #readout {
-  margin-top: 10px; padding-top: 9px; min-height: 40px;
+  margin-top: 9px; padding-top: 8px; min-height: 36px;
   border-top: 2px solid var(--ink); font-size: 14.5px; line-height: 1.4;
 }
 #readout.denied { color: var(--oxblood); font-weight: 700; }
@@ -120,7 +120,7 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 /* ---------- type case tray ---------- */
 #tray-wrap {
   position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
-  width: min(1240px, calc(100vw - 24px)); pointer-events: auto;
+  width: min(1284px, calc(100vw - 24px)); pointer-events: auto;
   background: linear-gradient(#6b4a29, var(--wood) 30%, var(--wood-dark));
   border: 2px solid #2c1c0d;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 220, 170, 0.35);
@@ -133,7 +133,7 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 #tray-keys { opacity: 0.65; letter-spacing: 0.05em; text-transform: none; margin-left: 10px; }
 #tray { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .sort-card {
-  position: relative; width: 86px; padding: 7px 6px 6px;
+  position: relative; width: 88px; padding: 8px 6px 7px;
   background: linear-gradient(160deg, #63636a, #434348 55%, #333338);
   color: #f0e6d2; border: 1px solid #1e1e22; border-radius: 3px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
@@ -143,12 +143,21 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 .sort-card:hover:not(:disabled) { transform: translateY(-4px); filter: brightness(1.16); }
 .sort-card:active:not(:disabled) { transform: translateY(-1px) scale(0.97); }
 .sort-card .glyph {
-  display: block; font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em;
+  display: block; font-size: 14.5px; font-weight: 700; letter-spacing: 0.01em;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8), 0 1px 1px rgba(255, 255, 255, 0.25);
   white-space: nowrap; overflow: hidden;
 }
-.sort-card .meta { display: block; font-size: 11.5px; margin-top: 3px; color: #d8c9a4; font-variant-numeric: tabular-nums; }
-.sort-card .faces { display: block; font-size: 12px; margin-top: 2px; letter-spacing: 0.14em; color: #e8dcc0; }
+.sort-card .meta { display: block; font-size: 12px; margin-top: 3px; color: #e8dcc0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sort-card .kind { display: block; font-size: 10px; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; color: #ffb59d; font-weight: 700; }
+.sort-card .faces { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 3px; }
+.sort-card .face {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 21px; height: 21px; border-radius: 50%;
+  background: var(--paper); color: var(--oxblood);
+  border: 1.5px solid var(--oxblood); font-size: 12.5px; font-weight: 700;
+}
+.sort-card .face.clash { background: var(--oxblood); color: var(--paper); }
+.sort-card .face-join { color: rgba(240, 230, 210, 0.6); font-size: 12px; }
 .sort-card .faces b { color: #ffb59d; }
 .sort-card .key {
   position: absolute; top: 3px; left: 5px; font-size: 10px;
@@ -157,7 +166,7 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 .sort-card .ink-dots { color: #16161a; letter-spacing: 1px; text-shadow: 0 1px 0 rgba(255,255,255,0.2); }
 .sort-card.used { filter: brightness(0.55) saturate(0.4); cursor: default; }
 .sort-card.used::after {
-  content: 'SET'; position: absolute; inset: auto 6px 16px auto;
+  content: 'SET'; position: absolute; inset: 4px 4px auto auto;
   color: var(--oxblood-bright); border: 1.5px solid var(--oxblood-bright);
   font-size: 10px; font-weight: 700; letter-spacing: 0.18em;
   padding: 0 4px; transform: rotate(-9deg); background: rgba(243, 231, 207, 0.85);
@@ -219,17 +228,17 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 .overlay {
   position: fixed; inset: 0; z-index: 10; display: flex;
   align-items: center; justify-content: center; padding: 20px;
-  background: radial-gradient(ellipse at 50% 42%, rgba(28, 18, 10, 0.08), rgba(20, 12, 6, 0.42));
+  background: radial-gradient(ellipse at 50% 42%, rgba(28, 18, 10, 0.02), rgba(20, 12, 6, 0.30));
 }
 .board {
-  width: min(1060px, 96vw); max-height: 96vh; overflow-y: auto;
+  width: min(924px, 94vw); max-height: 95vh; overflow-y: auto;
   background:
     repeating-linear-gradient(0deg, transparent 0 27px, rgba(87, 67, 46, 0.06) 27px 28px),
     linear-gradient(#f7ecd2, var(--paper) 18%, var(--paper-dim));
   border: 1px solid #c9ae7d;
   box-shadow: 0 26px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 5px var(--paper),
     inset 0 0 0 6.5px rgba(122, 31, 26, 0.5);
-  padding: 18px 34px 14px; text-align: center;
+  padding: 15px 30px 12px; text-align: center;
   transform: rotate(-0.3deg);
   animation: board-in 0.5s cubic-bezier(0.2, 1.35, 0.4, 1);
 }
@@ -249,10 +258,10 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
   color: var(--oxblood); letter-spacing: 0.04em;
 }
 .title {
-  font-size: clamp(32px, 4.6vw, 46px); line-height: 1.02; font-weight: 700;
+  font-size: clamp(30px, 4.2vw, 42px); line-height: 1.02; font-weight: 700;
   letter-spacing: 0.01em; text-shadow: 0 2px 0 rgba(122, 31, 26, 0.22);
 }
-.tagline { font-size: 15.5px; line-height: 1.42; font-style: italic; color: #3d2c1c; margin: 9px auto 13px; max-width: 720px; }
+.tagline { font-size: 14.5px; line-height: 1.4; font-style: italic; color: #3d2c1c; margin: 7px auto 11px; max-width: 700px; }
 .board h2 { font-size: 30px; margin-bottom: 12px; }
 .board p { font-size: 15.5px; line-height: 1.55; margin-bottom: 12px; }
 .set-btn {
@@ -283,7 +292,7 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 .job-card:hover:not(:disabled) { transform: translateY(-5px) rotate(-0.6deg); box-shadow: 0 12px 22px rgba(60,40,20,0.4), inset 0 0 0 3px rgba(243,231,207,0.9), inset 0 0 0 4px rgba(122,31,26,0.35); }
 .job-card .job-no { font-size: 11.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--oxblood); font-weight: 700; }
 .job-card .job-title { display: block; font-size: 16.5px; font-weight: 700; margin: 2px 0 1px; white-space: nowrap; }
-.job-card .job-place { display: block; font-style: italic; font-size: 12px; line-height: 1.3; color: var(--ink-soft); min-height: 31px; }
+.job-card .job-place { display: block; font-style: italic; font-size: 12px; line-height: 1.28; color: var(--ink-soft); min-height: 30px; }
 .job-card .job-meta { display: block; font-size: 12px; margin-top: 5px; border-top: 1px solid rgba(87,67,46,0.5); padding-top: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .job-card .job-rank {
   position: absolute; top: 10px; right: 12px; width: 34px; height: 34px;
@@ -327,7 +336,11 @@ button:focus-visible { outline: 2px dashed var(--oxblood); outline-offset: 2px; 
 }
 
 @media (max-width: 760px) {
-  #sheet { width: calc(100vw - 24px); top: 10px; left: 12px; padding: 12px 16px 10px; }
+  #sheet { width: calc(100vw - 24px); top: 10px; left: 12px; padding: 12px 16px 10px; max-height: 44vh; overflow-y: auto; }
+  .title { font-size: 29px; }
+  .tagline { font-size: 13px; }
+  .board { width: 95vw; }
+  .sort-card .glyph { font-size: 11.5px; }
   #job-name { font-size: 21px; }
   #hint { font-size: 13px; }
   #controls { top: auto; bottom: 178px; right: 12px; flex-direction: row; }

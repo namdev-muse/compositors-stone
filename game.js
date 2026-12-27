@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.4.0 — a lamplit letterpress shop in
+// The Compositor's Stone v0.5.0 — a lamplit letterpress shop in
 // Three.js. The sim is pure in physics.js; this file builds the
 // shop (stone table, composing stick, type case, press, hanging
 // proofs), animates setting type, and wires the proof-sheet UI.
@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {
   VERSION, LEVELS, FACE_NAMES, facesClash,
   createState, applyAction, lineOf, sortInk,
-} from './physics.js?v=0.4.0';
+} from './physics.js?v=0.5.0';
 
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -81,19 +81,19 @@ const sfx = {
 // ---------- renderer / scene ----------
 const canvas = $('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.28;
+renderer.toneMappingExposure = 1.44;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x241610);
 scene.fog = new THREE.Fog(0x2a1a0e, 26, 62);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
-const camBase = new THREE.Vector3(0, 7.4, 13.6);
-const camLook = new THREE.Vector3(0, 0.9, -0.4);
+const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 80);
+const camBase = new THREE.Vector3(0, 6.55, 12.3);
+const camLook = new THREE.Vector3(0, 0.72, -0.25);
 camera.position.copy(camBase);
 camera.lookAt(camLook);
 
@@ -103,9 +103,9 @@ canvas.addEventListener('webglcontextlost', (e) => {
 });
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 
-const hemi = new THREE.HemisphereLight(0xffe2b8, 0x2c1a0e, 0.85);
+const hemi = new THREE.HemisphereLight(0xffe2b8, 0x2c1a0e, 1.08);
 scene.add(hemi);
-const key = new THREE.DirectionalLight(0xffd9a0, 2.1);
+const key = new THREE.DirectionalLight(0xffd9a0, 2.45);
 key.position.set(-6, 10, 6);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -113,13 +113,13 @@ key.shadow.camera.left = -11; key.shadow.camera.right = 11;
 key.shadow.camera.top = 10; key.shadow.camera.bottom = -6;
 key.shadow.bias = -0.0004;
 scene.add(key);
-const lampLight = new THREE.PointLight(0xffb168, 60, 22, 1.8);
-lampLight.position.set(-5.6, 3.4, 1.4);
+const lampLight = new THREE.PointLight(0xffb168, 78, 24, 1.8);
+lampLight.position.set(-5.35, 3.15, 1.05);
 lampLight.castShadow = true;
 lampLight.shadow.mapSize.set(1024, 1024);
 scene.add(lampLight);
-const rim = new THREE.DirectionalLight(0xff9a5c, 0.35);
-rim.position.set(7, 5, -6);
+const rim = new THREE.DirectionalLight(0x8fa0c4, 0.6); // cool window light, right
+rim.position.set(9, 6, -3);
 scene.add(rim);
 
 // ---------- canvas textures ----------
@@ -212,33 +212,44 @@ function sheetTex(lines, title) {
   });
 }
 const glyphTexCache = new Map();
-function glyphTex(sort, top) {
-  const cacheKey = sort.glyph + (top ? '|top' : '|front');
+function glyphTex(sort, top, effInk = sort.ink) {
+  const cacheKey = sort.glyph + (top ? '|top' : '|front') + '|' + effInk;
   if (glyphTexCache.has(cacheKey)) return glyphTexCache.get(cacheKey);
-  const tex = canvasTex(256, 160, (g, w, h) => {
+  const tex = canvasTex(256, 176, (g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#83838c'); grad.addColorStop(1, '#55555e');
+    grad.addColorStop(0, '#4a4a52'); grad.addColorStop(0.55, '#35353c');
+    grad.addColorStop(1, '#26262c');
     g.fillStyle = grad; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 420; i++) {
-      g.fillStyle = `rgba(${Math.random() > 0.5 ? '230,230,240' : '8,8,12'},${Math.random() * 0.13})`;
+    for (let i = 0; i < 520; i++) {
+      g.fillStyle = `rgba(${Math.random() > 0.5 ? '235,230,215' : '5,5,8'},${Math.random() * 0.14})`;
       g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
-    g.strokeStyle = 'rgba(12,12,16,0.65)'; g.lineWidth = 4;
-    g.strokeRect(7, 7, w - 14, h - 14);
-    // Raised glyph: light offset under dark face reads as relief.
-    const size = sort.glyph.length > 6 ? 44 : sort.glyph.length > 4 ? 56 : 68;
+    g.strokeStyle = 'rgba(201,174,125,0.85)'; g.lineWidth = 3;
+    g.strokeRect(8, 8, w - 16, h - 16);
+    g.strokeStyle = 'rgba(10,10,13,0.8)'; g.lineWidth = 1.5;
+    g.strokeRect(14, 14, w - 28, h - 28);
+    // Raised glyph: cream face over an oxblood shadow reads at
+    // arm's length across the stone.
+    const size = sort.glyph.length > 6 ? 52 : sort.glyph.length > 4 ? 64 : 78;
+    const gy = top ? h / 2 + size * 0.36 : h / 2 + size * 0.28;
     g.font = `700 ${size}px Georgia, serif`; g.textAlign = 'center';
-    g.fillStyle = 'rgba(235,232,225,0.55)';
-    g.fillText(sort.glyph, w / 2, h / 2 + size * 0.36 + 3);
-    g.fillStyle = top ? '#191920' : '#101014';
-    g.fillText(sort.glyph, w / 2, h / 2 + size * 0.36);
+    g.fillStyle = 'rgba(122,31,26,0.9)';
+    g.fillText(sort.glyph, w / 2 + 3, gy + 4);
+    g.fillStyle = '#f3e7cf';
+    g.fillText(sort.glyph, w / 2, gy);
     if (!top) {
-      g.font = '700 25px Georgia, serif'; g.fillStyle = '#e8dcc0';
-      g.textAlign = 'left'; g.fillText(sort.left, 16, h - 16);
-      g.textAlign = 'right'; g.fillText(sort.right, w - 16, h - 16);
-      g.textAlign = 'center'; g.fillStyle = '#c9ae7d';
-      g.font = '20px Georgia, serif';
-      g.fillText(`${sort.width}u · ink ${sort.ink}`, w / 2, h - 16);
+      // Face letters in stamped discs; effective ink in the middle
+      // (worn/damaged sorts print their true, fainter weight).
+      for (const [face, fx] of [[sort.left, 34], [sort.right, w - 34]]) {
+        g.beginPath(); g.arc(fx, h - 32, 21, 0, 7);
+        g.fillStyle = '#f3e7cf'; g.fill();
+        g.strokeStyle = '#7a1f1a'; g.lineWidth = 2.5; g.stroke();
+        g.fillStyle = '#7a1f1a'; g.font = '700 26px Georgia, serif';
+        g.fillText(face, fx, h - 23);
+      }
+      g.fillStyle = effInk < sort.ink ? '#ffb59d' : '#e8dcc0';
+      g.font = '700 24px Georgia, serif';
+      g.fillText(`${sort.width}u · ink ${effInk}`, w / 2, h - 23);
     }
   });
   glyphTexCache.set(cacheKey, tex);
@@ -293,6 +304,98 @@ scene.add(shop);
     shop.add(box(0.62, 1.9, 0.62, MAT.woodDark, sx, -1.45, sz));
   }
   shop.add(box(12.6, 0.34, 0.3, MAT.woodDark, 0, -1.95, 2.9));
+  // Stone dressing: wood edge trim, a drawer with a brass pull,
+  // cross braces between the legs.
+  shop.add(box(13.8, 0.16, 5.8, MAT.woodDark, 0, -0.56, 0.7));
+  shop.add(box(4.6, 0.72, 0.14, MAT.wood, 0, -1.05, 3.32));
+  const pull = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 10, 22), MAT.brass);
+  pull.position.set(0, -1.12, 3.44); pull.castShadow = true;
+  shop.add(pull);
+  for (const sx of [-6.1, 6.1]) shop.add(box(0.24, 0.24, 4.4, MAT.woodDark, sx, -2.0, 0.7));
+  // Woven rug under the stone, oxblood border on indigo-brown.
+  const rugTex = canvasTex(512, 320, (g2, w, h) => {
+    g2.fillStyle = '#3d2c33'; g2.fillRect(0, 0, w, h);
+    g2.strokeStyle = '#7a1f1a'; g2.lineWidth = 26; g2.strokeRect(20, 20, w - 40, h - 40);
+    g2.strokeStyle = 'rgba(201,174,125,0.8)'; g2.lineWidth = 4;
+    g2.strokeRect(52, 52, w - 104, h - 104);
+    g2.fillStyle = 'rgba(201,174,125,0.55)';
+    for (let x = 84; x < w - 60; x += 44) for (let y = 84; y < h - 60; y += 44) {
+      g2.save(); g2.translate(x, y); g2.rotate(Math.PI / 4);
+      g2.fillRect(-7, -7, 14, 14); g2.restore();
+    }
+  });
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(16.5, 9.5),
+    new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.98 }));
+  rug.rotation.x = -Math.PI / 2; rug.position.set(0, -2.33, 1.6);
+  rug.receiveShadow = true;
+  shop.add(rug);
+  // Wall posts + ceiling beam: the shop has bones.
+  for (const px of [-10.5, -5.25, 0, 5.25, 10.5]) {
+    shop.add(box(0.42, 11.5, 0.3, MAT.woodDark, px, 3.4, -5.42));
+  }
+  shop.add(box(23, 0.55, 0.5, MAT.woodDark, 0, 8.15, -5.35));
+  shop.add(box(23, 0.34, 0.4, MAT.woodDark, 0, 1.02, -5.42));
+  // Four-pane window, right wall: cool night against the lamp.
+  const win = new THREE.Group();
+  win.position.set(8.6, 4.9, -5.45);
+  const paneMat = new THREE.MeshStandardMaterial({
+    color: 0x232f45, emissive: 0x33415e, emissiveIntensity: 0.38, roughness: 0.25 });
+  win.add(box(2.5, 3.4, 0.12, paneMat, 0, 0, 0, false));
+  win.add(box(2.74, 0.2, 0.2, MAT.woodDark, 0, 1.78, 0.04));
+  win.add(box(2.74, 0.2, 0.2, MAT.woodDark, 0, -1.78, 0.04));
+  win.add(box(0.2, 3.7, 0.2, MAT.woodDark, -1.32, 0, 0.04));
+  win.add(box(0.2, 3.7, 0.2, MAT.woodDark, 1.32, 0, 0.04));
+  win.add(box(0.12, 3.4, 0.16, MAT.woodDark, 0, 0, 0.05));
+  win.add(box(2.5, 0.12, 0.16, MAT.woodDark, 0, 0, 0.05));
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24),
+    new THREE.MeshBasicMaterial({ color: 0xe8e2cc }));
+  moon.position.set(0.62, 1.05, 0.08);
+  win.add(moon);
+  shop.add(win);
+  // Shelves left: ink bottles, stacked cases, bound bundles.
+  for (const sy of [3.1, 4.55]) {
+    shop.add(box(4.6, 0.14, 0.95, MAT.wood, -8.3, sy, -5.05));
+    for (const bx of [-10.2, -6.4]) shop.add(box(0.14, 0.6, 0.8, MAT.woodDark, bx, sy - 0.36, -5.05));
+  }
+  const bottleCols = [0x1d1a20, 0x7a1f1a, 0x2e4a3a, 0x24304d, 0x1d1a20, 0x5a3d22];
+  bottleCols.forEach((col, i) => {
+    const bm = new THREE.MeshStandardMaterial({ color: col, roughness: 0.22, metalness: 0.15 });
+    const bx = -10.1 + i * 0.72;
+    shop.add(cyl(0.19, 0.23, 0.62, bm, bx, 3.48, -5.05, 18));
+    shop.add(cyl(0.09, 0.13, 0.3, bm, bx, 3.93, -5.05, 14));
+    shop.add(cyl(0.1, 0.1, 0.09, MAT.brass, bx, 4.1, -5.05, 14));
+  });
+  for (let i = 0; i < 3; i++) {
+    const cs = box(1.7, 0.34, 1.05, i % 2 ? MAT.woodDark : MAT.wood,
+      -9.4 + (i % 2) * 0.12, 4.8 + i * 0.37, -5.05);
+    cs.rotation.y = (i - 1) * 0.05;
+    shop.add(cs);
+  }
+  for (let i = 0; i < 5; i++) {
+    const bk = box(0.3, 1.05 + (i % 3) * 0.14, 0.78,
+      new THREE.MeshStandardMaterial({ color: [0x7a1f1a, 0x2e4a3a, 0x5a3d22, 0x24304d, 0x6d4a2a][i], roughness: 0.85 }),
+      -7.6 + i * 0.34, 5.16, -5.05);
+    bk.rotation.z = i === 4 ? -0.16 : 0;
+    shop.add(bk);
+  }
+  // Stool + paper bundle on the floor, foreground left/right.
+  const stool = new THREE.Group();
+  stool.position.set(-6.9, -2.35, 3.4);
+  stool.add(cyl(0.85, 0.85, 0.16, MAT.wood, 0, 1.55, 0, 26));
+  for (let i = 0; i < 3; i++) {
+    const leg = cyl(0.07, 0.09, 1.6, MAT.woodDark,
+      Math.cos(i * 2.1) * 0.58, 0.78, Math.sin(i * 2.1) * 0.58, 10);
+    leg.rotation.z = Math.cos(i * 2.1) * 0.18;
+    leg.rotation.x = -Math.sin(i * 2.1) * 0.18;
+    stool.add(leg);
+  }
+  shop.add(stool);
+  for (let i = 0; i < 9; i++) {
+    const sh = box(2.5, 0.05, 3.4, MAT.paper, 7.3 + (Math.random() - 0.5) * 0.2,
+      -2.28 + i * 0.055, 3.1, i === 8);
+    sh.rotation.y = 0.24 + (Math.random() - 0.5) * 0.14;
+    shop.add(sh);
+  }
 }
 
 // Hanging proof sheets on a line, swaying in the lamp warmth.
@@ -306,12 +409,12 @@ const hanging = [];
     sheetTex(['SET BY HAND', 'AT THE', 'OLD STONE'], 'COLOPHON'),
   ];
   const lineGeo = new THREE.BufferGeometry().setFromPoints(
-    [new THREE.Vector3(-9.5, 6.15, -4.7), new THREE.Vector3(9.5, 6.15, -4.7)]);
+    [new THREE.Vector3(-9.5, 5.8, -4.7), new THREE.Vector3(9.5, 5.8, -4.7)]);
   shop.add(new THREE.Line(lineGeo,
     new THREE.LineBasicMaterial({ color: 0x1c120a })));
   sheets.forEach((tex, i) => {
     const pivot = new THREE.Group();
-    pivot.position.set(-7.4 + i * 3.7, 6.15, -4.7);
+    pivot.position.set(-7.4 + i * 3.7, 5.8, -4.7);
     const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.85, 2.45),
       new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.92 }));
     sheet.position.y = -1.28; sheet.castShadow = true;
@@ -329,7 +432,7 @@ const hanging = [];
 let pressPlaten = null, pressLever = null;
 {
   const press = new THREE.Group();
-  press.position.set(5.9, 0, -3.1);
+  press.position.set(5.75, 0, -3.0);
   press.rotation.y = -0.34;
   for (const sx of [-1.15, 1.15]) {
     press.add(box(0.42, 4.9, 0.55, MAT.woodDark, sx, 2.45 - 2.35, 0));
@@ -353,18 +456,58 @@ let pressPlaten = null, pressLever = null;
   press.add(pressLever);
   const forme = box(1.8, 0.16, 1.25, MAT.lead, 0, -0.18, 0.35);
   press.add(forme);
+  // Flywheel with spokes on the right cheek, treadle below.
+  const wheel = new THREE.Group();
+  wheel.position.set(-1.62, 0.62, 0.55);
+  wheel.rotation.y = Math.PI / 2;
+  const rimT = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.11, 12, 36), MAT.wood);
+  rimT.castShadow = true;
+  wheel.add(rimT);
+  for (let i = 0; i < 4; i++) {
+    const spoke = cyl(0.05, 0.05, 2.0, MAT.brass, 0, 0, 0, 8);
+    spoke.rotation.z = i * Math.PI / 4;
+    wheel.add(spoke);
+  }
+  wheel.add(cyl(0.2, 0.2, 0.3, MAT.brass, 0, 0, 0, 16));
+  press.add(wheel);
+  press.userData.wheel = wheel;
+  const treadle = box(1.7, 0.1, 0.55, MAT.wood, 0, -2.18, 0.75);
+  treadle.rotation.x = -0.14;
+  press.add(treadle);
+  for (const sx of [-1.15, 1.15]) {
+    const brace = box(0.16, 2.6, 0.16, MAT.woodDark, sx, -0.9, 0.62);
+    brace.rotation.x = 0.42;
+    press.add(brace);
+  }
+  // Inking rollers + a fresh sheet waiting on the forme.
+  for (const rz of [-0.28, 0.02]) {
+    const roller = cyl(0.14, 0.14, 1.9,
+      new THREE.MeshStandardMaterial({ color: 0x1d1a20, roughness: 0.3 }), 0, 0.98, rz, 20);
+    roller.rotation.z = Math.PI / 2;
+    press.add(roller);
+  }
+  const pressSheet = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.1),
+    new THREE.MeshStandardMaterial({
+      map: sheetTex(['SET BY HAND', 'AT THE OLD STONE'], 'PROOF'),
+      roughness: 0.92, side: THREE.DoubleSide }));
+  pressSheet.rotation.x = -Math.PI / 2 + 0.06;
+  pressSheet.position.set(0, -0.06, 0.35);
+  press.add(pressSheet);
+  const plate = box(1.15, 0.3, 0.05, MAT.brass, 0, 2.35, 0.39, false);
+  press.add(plate);
   shop.add(press);
+  shop.userData.pressWheel = wheel;
 }
 
 // The lamp, front left — the shop's sun.
 let lampFlame = null;
 {
   const lamp = new THREE.Group();
-  lamp.position.set(-5.85, 0, 1.15);
+  lamp.position.set(-5.4, 0, 0.95);
   lamp.add(cyl(0.52, 0.66, 0.18, MAT.brass, 0, 0.09, 0));
   lamp.add(cyl(0.09, 0.13, 2.5, MAT.brass, 0, 1.4, 0));
   const shade = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.42, 0.95, 0.85, 28, 1, true),
+    new THREE.CylinderGeometry(0.5, 1.12, 0.95, 28, 1, true),
     new THREE.MeshStandardMaterial({
       color: 0x2e4a3a, roughness: 0.4, metalness: 0.35,
       side: THREE.DoubleSide,
@@ -378,18 +521,57 @@ let lampFlame = null;
     }));
   lampFlame.position.y = 2.78;
   lamp.add(lampFlame);
+  // Warm halo so the lamp reads as the shop's sun in one frame.
+  const glowTex = canvasTex(256, 256, (g2, w, h) => {
+    const rg = g2.createRadialGradient(w/2, h/2, 4, w/2, h/2, w/2);
+    rg.addColorStop(0, 'rgba(255,205,140,0.85)');
+    rg.addColorStop(0.35, 'rgba(255,170,90,0.32)');
+    rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g2.fillStyle = rg; g2.fillRect(0, 0, w, h);
+  });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, opacity: 0.85 }));
+  glow.scale.setScalar(4.6);
+  glow.position.y = 2.82;
+  lamp.add(glow);
+  lamp.userData.glow = glow;
   shop.add(lamp);
+  shop.userData.lampGlow = glow;
+  // Pendant lamp hung from the beam over the stone.
+  const pendant = new THREE.Group();
+  pendant.position.set(-2.1, 0, -1.7);
+  pendant.add(cyl(0.035, 0.035, 2.6, MAT.iron, 0, 6.6, 0, 8));
+  const pShade = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.34, 0.88, 0.72, 28, 1, true),
+    new THREE.MeshStandardMaterial({
+      color: 0x2e4a3a, roughness: 0.38, metalness: 0.4,
+      side: THREE.DoubleSide }));
+  pShade.position.y = 5.15; pShade.castShadow = true;
+  pendant.add(pShade);
+  const pBulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14),
+    new THREE.MeshStandardMaterial({
+      color: 0xffd9a0, emissive: 0xffa64d, emissiveIntensity: 2.4, roughness: 0.4 }));
+  pBulb.position.y = 4.92;
+  pendant.add(pBulb);
+  const pGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, opacity: 0.7 }));
+  pGlow.scale.setScalar(3.6);
+  pGlow.position.y = 4.95;
+  pendant.add(pGlow);
+  shop.add(pendant);
 }
 
 // Ink stone + brayer, front right; paper stack; quoins.
 let brayer = null;
 {
-  const inkStone = cyl(0.95, 1.05, 0.22, MAT.stone, 4.7, 0.11, 2.15, 36);
+  const inkStone = cyl(0.8, 0.9, 0.22, MAT.stone, 5.15, 0.11, 1.95, 36);
   shop.add(inkStone);
-  const inkPool = cyl(0.72, 0.72, 0.06, MAT.inkBlack, 4.7, 0.24, 2.15, 36);
+  const inkPool = cyl(0.6, 0.6, 0.06, MAT.inkBlack, 5.15, 0.24, 1.95, 36);
   shop.add(inkPool);
   brayer = new THREE.Group();
-  brayer.position.set(4.55, 0.52, 2.0);
+  brayer.position.set(5.0, 0.52, 1.82);
   const roller = cyl(0.26, 0.26, 1.25,
     new THREE.MeshStandardMaterial({ color: 0x1d1a20, roughness: 0.32 }), 0, 0, 0, 28);
   roller.rotation.z = Math.PI / 2;
@@ -411,6 +593,21 @@ let brayer = null;
     sheet.rotation.y = (Math.random() - 0.5) * 0.16;
     shop.add(sheet);
   }
+  // Spare sorts resting on the stone + a quoin key.
+  [[-3.6, 2.35, 0.3], [-3.05, 2.5, -0.2], [3.35, 2.45, 0.55]].forEach(([x, z, r], i) => {
+    const spare = box(0.62, 0.34, 0.5, MAT.lead, x, 0.17, z);
+    spare.rotation.y = r;
+    shop.add(spare);
+    const cap = box(0.5, 0.06, 0.38, i === 1 ? MAT.oxblood : MAT.brass, x, 0.37, z, false);
+    cap.rotation.y = r;
+    shop.add(cap);
+  });
+  const qkey = cyl(0.05, 0.05, 0.85, MAT.iron, 2.6, 0.08, 2.6, 10);
+  qkey.rotation.z = Math.PI / 2; qkey.rotation.y = 0.5;
+  shop.add(qkey);
+  const qgrip = box(0.34, 0.12, 0.2, MAT.wood, 2.28, 0.08, 2.78);
+  qgrip.rotation.y = 0.5;
+  shop.add(qgrip);
   for (const [x, z, r] of [[3.2, 0.4, 0.4], [3.65, 0.15, -0.3], [-3.1, 1.9, 0.9]]) {
     const quoin = box(0.55, 0.3, 0.34, MAT.iron, x, 0.15, z);
     quoin.rotation.y = r;
@@ -420,8 +617,8 @@ let brayer = null;
 
 // The type case, tilted at the back left: a compartment per sort.
 const caseGroup = new THREE.Group();
-caseGroup.position.set(-4.35, 0.15, -2.7);
-caseGroup.rotation.set(-0.52, 0.42, 0);
+caseGroup.position.set(-3.75, 0.18, -2.75);
+caseGroup.rotation.set(-0.52, 0.3, 0);
 shop.add(caseGroup);
 const caseBlocks = [];
 {
@@ -439,23 +636,24 @@ const caseBlocks = [];
 }
 
 // ---------- composing stick + set sorts ----------
-const UNIT = 0.235; // world units per measure unit
+const UNIT = 0.25; // world units per measure unit
 const stickGroup = new THREE.Group();
-stickGroup.position.set(0, 0, 1.35);
+stickGroup.position.set(0, 0.16, 1.05);
+stickGroup.rotation.x = -0.07;
 shop.add(stickGroup);
 let stickBase = null, stickRail = null, stickStop = null, measureTicks = null;
 const sortMeshes = new Map(); // line position -> mesh
 let ghostMesh = null;
 const dropAnims = []; // {mesh, t, fromY, toY}
 
-function sortMesh(sort, ghost = false) {
-  const w = sort.width * UNIT - 0.045, h = 1.18, d = 0.62;
+function sortMesh(sort, ghost = false, effInk = sort.ink) {
+  const w = sort.width * UNIT - 0.045, h = 1.34, d = 0.72;
   const top = new THREE.MeshStandardMaterial({
-    map: glyphTex(sort, true), roughness: 0.42, metalness: 0.55,
+    map: glyphTex(sort, true, effInk), roughness: 0.42, metalness: 0.55,
     transparent: ghost, opacity: ghost ? 0.45 : 1,
   });
   const front = new THREE.MeshStandardMaterial({
-    map: glyphTex(sort, false), roughness: 0.46, metalness: 0.55,
+    map: glyphTex(sort, false, effInk), roughness: 0.46, metalness: 0.55,
     transparent: ghost, opacity: ghost ? 0.45 : 1,
   });
   const side = ghost
@@ -477,7 +675,13 @@ function buildStick(level) {
     if (m) stickGroup.remove(m);
   }
   const len = level.measure * UNIT + 0.7;
-  stickBase = box(len, 0.22, 1.05, MAT.iron, 0, 0.11, 0);
+  stickBase = new THREE.Group();
+  stickBase.add(box(len + 0.55, 0.14, 1.5, MAT.wood, 0, -0.02, 0.02));
+  stickBase.add(box(len + 0.55, 0.16, 0.12, MAT.woodDark, 0, 0.0, 0.74));
+  for (const cx of [-1, 1]) {
+    stickBase.add(box(0.2, 0.34, 1.5, MAT.brass, cx * (len / 2 + 0.2), 0.1, 0.02));
+  }
+  stickBase.add(box(len, 0.22, 1.05, MAT.iron, 0, 0.11, 0));
   stickRail = box(len, 0.62, 0.14, MAT.iron, 0, 0.5, -0.46);
   stickStop = box(0.2, 0.95, 1.05, MAT.brass, -len / 2 + 0.1, 0.58, 0);
   stickGroup.add(stickBase, stickRail, stickStop);
@@ -490,9 +694,16 @@ function buildStick(level) {
   }
   stickGroup.add(measureTicks);
   // The end gauge: where the measure must be met exactly.
-  const gauge = box(0.07, 1.5, 0.07, MAT.oxblood,
-    level.measure * UNIT / 2, 0.95, 0.42, false);
+  const gauge = box(0.07, 1.62, 0.07, MAT.oxblood,
+    level.measure * UNIT / 2, 1.0, 0.42, false);
   measureTicks.add(gauge);
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), MAT.brass);
+  finial.position.set(level.measure * UNIT / 2, 1.86, 0.42);
+  finial.castShadow = true;
+  measureTicks.add(finial);
+  const flag = box(0.52, 0.3, 0.03, MAT.oxblood,
+    level.measure * UNIT / 2 + 0.29, 1.62, 0.42, false);
+  measureTicks.add(flag);
 }
 
 function lineX(level, uptoWidth) {
@@ -507,9 +718,9 @@ function syncSorts(level, state, animateLast = false) {
   let w = 0;
   state.line.forEach((sortIdx, pos) => {
     const sort = level.tray[sortIdx];
-    const mesh = sortMesh(sort);
+    const mesh = sortMesh(sort, false, sortInk(level, state, sortIdx));
     const x = lineX(level, w + sort.width / 2);
-    mesh.position.set(x, 0.22 + 0.59, 0.02);
+    mesh.position.set(x, 0.22 + 0.67, 0.02);
     mesh.rotation.y = (Math.sin(sortIdx * 12.9898) * 0.5) * 0.03;
     if (animateLast && pos === state.line.length - 1) {
       dropAnims.push({ mesh, t: 0, fromY: 3.4, toY: mesh.position.y });
@@ -529,8 +740,8 @@ function syncCaseBlocks(level, state) {
   state.trayOrder.forEach((sortIdx, pos) => {
     const sort = level.tray[sortIdx];
     const col = pos % 5, row = (pos / 5) | 0;
-    const block = sortMesh(sort);
-    block.scale.set(0.62, 0.34, 0.62);
+    const block = sortMesh(sort, false, sortInk(level, state, sortIdx));
+    block.scale.set(0.68, 0.38, 0.68);
     block.position.set(-1.8 + col * 0.9, 0.22, -1.03 + row * 1.03);
     // One sort sits crooked — the pied tell before IX; from
     // IX the drop itself swaps two of these blocks.
@@ -560,7 +771,7 @@ function showGhost(level, state, sortIdx) {
   if (sort.width > pic.room || state.used[sortIdx]) return;
   ghostMesh = sortMesh(sort, true);
   ghostMesh.position.set(
-    lineX(level, pic.width + sort.width / 2), 0.22 + 0.59, 0.02);
+    lineX(level, pic.width + sort.width / 2), 0.22 + 0.67, 0.02);
   stickGroup.add(ghostMesh);
 }
 function hideGhost() {
@@ -628,7 +839,7 @@ const dustLife = new Float32Array(DUST_N);
 const dustGeo = new THREE.BufferGeometry();
 dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
 const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-  color: 0xe8d9b0, size: 0.055, transparent: true, opacity: 0.75,
+  color: 0xe8d9b0, size: 0.04, transparent: true, opacity: 0.38,
   depthWrite: false,
 }));
 dust.frustumCulled = false;
@@ -647,9 +858,21 @@ function puff(x, y, z, n = 16, spread = 0.5) {
     dustLife[i] = 0.7 + Math.random() * 0.7;
   }
 }
+for (let i = 0; i < DUST_N; i++) { // ambient motes, always drifting
+  dustPos.set([-6 + Math.random() * 12, Math.random() * 4.6, -3 + Math.random() * 6], i * 3);
+  dustVel.set([(Math.random() - 0.5) * 0.07, 0.02 + Math.random() * 0.05,
+    (Math.random() - 0.5) * 0.07], i * 3);
+  dustLife[i] = 2 + Math.random() * 6;
+}
 function stepDust(dt) {
   for (let i = 0; i < DUST_N; i++) {
-    if (dustLife[i] <= 0) { dustPos[i * 3 + 1] = -50; continue; }
+    if (dustLife[i] <= 0) { // respawn as a slow ambient mote
+      dustPos.set([-6 + Math.random() * 12, Math.random() * 4.2, -3 + Math.random() * 6], i * 3);
+      dustVel.set([(Math.random() - 0.5) * 0.07, 0.02 + Math.random() * 0.05,
+        (Math.random() - 0.5) * 0.07], i * 3);
+      dustLife[i] = 3 + Math.random() * 6;
+      continue;
+    }
     dustLife[i] -= dt;
     dustPos[i * 3] += dustVel[i * 3] * dt;
     dustPos[i * 3 + 1] += dustVel[i * 3 + 1] * dt;
@@ -743,13 +966,14 @@ function buildTray() {
     card.title = `${sort.glyph} — ${sort.width} units, ink ${effInk}` +
       (inkKind ? ` (printed ${sort.ink}, ${inkKind})` : '') + ', ' +
       `${FACE_NAMES[sort.left]} left face, ${FACE_NAMES[sort.right]} right face`;
-    const dots = effInk ? '●'.repeat(Math.min(effInk, 8)) : '○';
     card.innerHTML =
       `<span class="key">${KEYMAP[pos].toUpperCase()}</span>` +
       `<span class="glyph">${sort.glyph}</span>` +
-      `<span class="meta">${sort.width}u · <span class="ink-dots">${dots}</span> ${effInk}` +
-      (inkKind ? ` (${inkKind})` : '') + `</span>` +
-      `<span class="faces">${faceMark(sort.left, false)} | ${faceMark(sort.right, clashNext)}</span>`;
+      `<span class="meta">${sort.width}u · ink ${effInk}</span>` +
+      `<span class="kind">${inkKind || '&nbsp;'}</span>` +
+      `<span class="faces"><span class="face">${faceMark(sort.left, false)}</span>` +
+      `<span class="face-join">|</span>` +
+      `<span class="face${clashNext ? ' clash' : ''}">${faceMark(sort.right, clashNext)}</span></span>`;
     card.addEventListener('click', () => { ensureAudio(); doAction({ type: 'set', sort: sortIdx }); });
     card.addEventListener('mouseenter', () => {
       sfx.hover();
@@ -1118,6 +1342,7 @@ $('set-flash').addEventListener('change', (e) => {
 
 // ---------- loop ----------
 let pressAnim = null;
+let fpsEma = 0;
 let lastT = performance.now();
 let elapsed = 0;
 function resize() {
@@ -1130,16 +1355,27 @@ resize();
 
 function animate(now) {
   requestAnimationFrame(animate);
-  const dt = Math.min(0.05, (now - lastT) / 1000);
+  const rawDt = (now - lastT) / 1000;
+  const dt = Math.min(0.05, rawDt);
   lastT = now;
+  if (rawDt > 0.001 && rawDt < 1) {
+    const inst = 1 / rawDt;
+    fpsEma = fpsEma ? fpsEma * 0.92 + inst * 0.08 : inst;
+  }
   if (screen === 'pause') { renderer.render(scene, camera); return; }
   elapsed += dt;
 
   // Lamp flicker (stilled by reduce-flashing).
   const flicker = settings.flash ? 1
     : 1 + Math.sin(elapsed * 11.3) * 0.035 + Math.sin(elapsed * 23.7) * 0.025;
-  lampLight.intensity = 60 * flicker;
+  lampLight.intensity = 78 * flicker;
   lampFlame.scale.setScalar(1 + (flicker - 1) * 2.2);
+  if (shop.userData.lampGlow) {
+    shop.userData.lampGlow.material.opacity = settings.flash ? 0.8 : 0.8 + (flicker - 1) * 2.4;
+  }
+  if (shop.userData.pressWheel) {
+    shop.userData.pressWheel.rotation.x += dt * (pressAnim ? 2.6 : 0.14);
+  }
 
   // Hanging proofs sway; brayer rests; press breathes at idle.
   for (const pivot of hanging) {
@@ -1227,6 +1463,9 @@ window.__compositor = {
       piedDone: state.piedDone, inkAge: state.inkAge,
       wearTotal: state.wear.reduce((a, b) => a + b, 0),
       jobCards: document.querySelectorAll('.job-card').length,
+      fps: Math.round(fpsEma * 10) / 10,
+      drawCalls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
     };
   },
 };
