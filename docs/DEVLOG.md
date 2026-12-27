@@ -1,5 +1,12 @@
 # Devlog — The Compositor's Stone
 
+## v0.5.1 — playtest polish (2026-12-27)
+
+Live Job XII playtest fixes: the SET stamp no longer covers
+tray card names, the round tool buttons join the lead-sort
+kit, and the window rides higher so the moon clears the
+controls in play framing.
+
 ## v0.5.0 — M5: the shop by lamplight (2026-12-27)
 
 The PEAK graphics and menu pass. The camera steps closer and
