@@ -1,5 +1,29 @@
 # Devlog — The Compositor's Stone
 
+## v0.5.0 — M5: the shop by lamplight (2026-12-27)
+
+The PEAK graphics and menu pass. The camera steps closer and
+the composing stick rides a wooden galley with brass corners,
+its sorts taller with cream raised glyphs on dark lead, face
+letters stamped in oxblood discs, and the front of every sort
+now prints its *effective* ink — a worn or damaged sort shows
+its true fainter weight in the stick and the case, not just
+on the tray card. The measure gauge gains a brass finial and
+an oxblood flag. The shop gains bones: wall posts and a
+ceiling beam, a four-pane window with a cool moon against the
+lamp's warm halo, shelves of ink bottles, stacked cases and
+bound bundles, a woven rug under the stone, a drawer with a
+brass pull, a stool, spare sorts and a quoin key on the slab.
+The press is authored at last — spoked flywheel turning at
+idle, treadle, braces, inking rollers, a fresh proof sheet on
+the forme, a brass nameplate. Dust motes drift in the
+lamplight between proofs. The menu board tightens so the live
+shop frames it, the job sheet narrows, and tray cards drop
+the ink dots for a clean width/ink line, a worn/damaged badge
+line and face discs the SET stamp no longer crowds. Frame
+rate and draw calls are measured in the test hook for the
+performance scorecard.
+
 ## v0.4.0 — M4: the case unseals (2026-12-27)
 
 Worn sorts, ink drying and pied type bind at last, taught one
