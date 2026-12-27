@@ -1,4 +1,4 @@
-// The Compositor's Stone v0.4.0 — headless render check:
+// The Compositor's Stone v0.5.0 — headless render check:
 // proof-sheet menu over the live shop, keyboard playthrough of
 // Job I at par, named denials, faulted proof, pause/settings
 // wiring, deep links, size sweep (1280x720 / 2560x1080 /
@@ -27,7 +27,7 @@ const press = async (k, ms = 230) => {
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.4.0', s.version === '0.4.0', s.version);
+  check('hook reports version 0.5.0', s.version === '0.5.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve job cards', s.jobCards === 12, String(s.jobCards));
@@ -48,7 +48,7 @@ try {
   await shotCheck(game, path.join(SHOTS, 'menu-1280x720.png'));
 
   // Start Job I from its card; proof pulled short is denied free.
-  await page.locator('.job-card').first().click();
+  await page.locator('.job-card').first().click({ noWaitAfter: true });
   await page.waitForTimeout(500);
   s = await state();
   check('job I starts in play', s.screen === 'play' && s.level === 1, JSON.stringify(s));
@@ -94,6 +94,18 @@ try {
   check('win overlay with proof stamp S',
     s.screen === 'win' && (await page.locator('#win-stamp').textContent()) === 'S',
     s.screen);
+  check('win overlay buttons distinct (Next job + Job sheets)',
+    await page.evaluate(() => {
+      const labels = [...document.querySelectorAll('#win button')]
+        .filter((b) => b.offsetParent !== null)
+        .map((b) => b.textContent.trim());
+      return labels.length === 2 && new Set(labels).size === 2;
+    }));
+  await page.waitForTimeout(1500);
+  s = await state();
+  console.log(`  perf: fps=${s.fps} drawCalls=${s.drawCalls} triangles=${s.triangles}`);
+  check('fps measured and running (headless software render)', s.fps > 3, String(s.fps));
+  check('draw calls bounded', s.drawCalls > 0 && s.drawCalls < 900, String(s.drawCalls));
   await shotCheck(game, path.join(SHOTS, 'win-1280x720.png'));
 
   // Next job, pause/resume, faulted proof names its faults.
@@ -330,7 +342,7 @@ try {
   await game.goto('?unlock=1');
   await page.waitForTimeout(700);
   await shotCheck(game, path.join(SHOTS, 'menu-2560x1080.png'));
-  await page.locator('.job-card').first().click();
+  await page.locator('.job-card').first().click({ noWaitAfter: true });
   await page.waitForTimeout(600);
   for (const k of ['8', '9', '7', '6']) await press(k, 190);
   await shotCheck(game, path.join(SHOTS, 'job1-2560x1080.png'));
